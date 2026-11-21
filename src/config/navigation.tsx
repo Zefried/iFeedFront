@@ -3,8 +3,10 @@ import {
   Home,
   Settings,
   Layers,
+  FolderTree,
 } from "lucide-react";
 import type { Role } from "../Context/AuthContextValue";
+import { CategoriesPage } from "../Pages/Categories/CategoriesPage";
 
 export interface NavigationItem {
   name: string;
@@ -35,6 +37,14 @@ export const navigationConfig: NavigationItem[] = [
     icon: Home,
     path: "/dashboard",
     allowedRoles: ["admin", "sub_admin", "subadmin", "business", "user"],
+    showInSidebar: true,
+  },
+  {
+    name: "Categories",
+    icon: FolderTree,
+    path: "/dashboard/categories",
+    element: <CategoriesPage />,
+    allowedRoles: ["admin", "sub_admin", "subadmin"],
     showInSidebar: true,
   },
   {
