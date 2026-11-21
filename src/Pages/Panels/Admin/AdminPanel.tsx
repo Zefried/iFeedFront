@@ -177,6 +177,11 @@ export const AdminPanel: React.FC = () => {
         </div>
 
         <div className="adm-links-row">
+          <Link to="/dashboard/playground" className="adm-quick-link">
+            <span>Launch AI & Voice Playground</span>
+            <ArrowRight size={14} />
+          </Link>
+
           <Link to="/dashboard/categories" className="adm-quick-link">
             <span>Manage Editorial Categories</span>
             <ArrowRight size={14} />

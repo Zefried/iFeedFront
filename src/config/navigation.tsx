@@ -4,9 +4,11 @@ import {
   Settings,
   Layers,
   FolderTree,
+  Bot,
 } from "lucide-react";
 import type { Role } from "../Context/AuthContextValue";
 import { CategoriesPage } from "../Pages/Categories/CategoriesPage";
+import { PlaygroundView } from "../Pages/Panels/Admin/Playground/PlaygroundView";
 
 export interface NavigationItem {
   name: string;
@@ -36,6 +38,14 @@ export const navigationConfig: NavigationItem[] = [
     name: "Dashboard",
     icon: Home,
     path: "/dashboard",
+    allowedRoles: ["admin", "sub_admin", "subadmin", "business", "user"],
+    showInSidebar: true,
+  },
+  {
+    name: "AI Playground",
+    icon: Bot,
+    path: "/dashboard/playground",
+    element: <PlaygroundView />,
     allowedRoles: ["admin", "sub_admin", "subadmin", "business", "user"],
     showInSidebar: true,
   },

@@ -58,7 +58,10 @@ export function usePlaygroundChat() {
     abortControllerRef.current = new AbortController();
 
     try {
-      const response = await fetch('/api/v1/ai/chat/stream', {
+      const apiBase = import.meta.env.VITE_API_URL || '';
+      const streamUrl = `${apiBase}/api/v1/ai/chat/stream`;
+
+      const response = await fetch(streamUrl, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
