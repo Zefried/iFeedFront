@@ -1,0 +1,804 @@
+/**
+ * ==============================================================================
+ * MONOCORE DESIGN SYSTEM — DESIGN TOKENS & STYLE REFERENCE SHEET
+ * Aesthetic: Minimalist, Pinterest-inspired, High-contrast Monochromatic
+ * ==============================================================================
+ */
+
+:root {
+  /* ----------------------------------------------------------------------------
+   * Surfaces & Canvas
+   * ------------------------------------------------------------------------- */
+  --mono-canvas: #fafafa;
+  --mono-surface: #ffffff;
+  --mono-surface-subtle: #f4f4f5;
+  --mono-surface-muted: #e4e4e7;
+  --mono-surface-hover: #f4f4f5;
+  --mono-surface-active: #ececee;
+
+  /* ----------------------------------------------------------------------------
+   * Typography & Foregrounds (Grayscale Hierarchy)
+   * ------------------------------------------------------------------------- */
+  --mono-text-primary: #09090b;       /* Zinc 950 - Deep ink black */
+  --mono-text-secondary: #52525b;     /* Zinc 600 - Body & subheaders */
+  --mono-text-muted: #71717a;         /* Zinc 500 - Captions, meta */
+  --mono-text-subtle: #a1a1aa;        /* Zinc 400 - Placeholders, disabled */
+  --mono-text-inverted: #ffffff;      /* Pure white on solid black */
+
+  /* ----------------------------------------------------------------------------
+   * Hairlines & Borders
+   * ------------------------------------------------------------------------- */
+  --mono-border: #e4e4e7;             /* Zinc 200 - Razor-thin card border */
+  --mono-border-subtle: #f4f4f5;      /* Zinc 100 - Sub-divider */
+  --mono-border-strong: #a1a1aa;      /* Zinc 400 - Focused/hover perimeter */
+  --mono-border-active: #18181b;      /* Zinc 900 - High contrast active ring */
+
+  /* ----------------------------------------------------------------------------
+   * Actions & Solids (Strict Monochromatic)
+   * ------------------------------------------------------------------------- */
+  --mono-solid: #09090b;
+  --mono-solid-hover: #27272a;
+  --mono-solid-active: #000000;
+  --mono-solid-fg: #ffffff;
+
+  /* ----------------------------------------------------------------------------
+   * Pills, Badges & Chips
+   * ------------------------------------------------------------------------- */
+  --mono-pill-bg: #f4f4f5;
+  --mono-pill-fg: #18181b;
+  --mono-pill-border: #e4e4e7;
+  --mono-pill-active-bg: #09090b;
+  --mono-pill-active-fg: #ffffff;
+
+  /* ----------------------------------------------------------------------------
+   * Pinterest-style Soft Diffuse Shadows
+   * ------------------------------------------------------------------------- */
+  --mono-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.03);
+  --mono-shadow-sm: 0 2px 8px -2px rgba(0, 0, 0, 0.04), 0 1px 4px -1px rgba(0, 0, 0, 0.02);
+  --mono-shadow-md: 0 8px 24px -4px rgba(0, 0, 0, 0.06), 0 2px 6px -1px rgba(0, 0, 0, 0.03);
+  --mono-shadow-lg: 0 16px 36px -6px rgba(0, 0, 0, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.04);
+  --mono-shadow-pin: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+
+  /* ----------------------------------------------------------------------------
+   * Strategic Semantic Jewel Accents
+   * ------------------------------------------------------------------------- */
+  --jewel-emerald: #10b981;
+  --jewel-emerald-glow: rgba(16, 185, 129, 0.4);
+  --jewel-emerald-bg: rgba(16, 185, 129, 0.08);
+  --jewel-emerald-border: rgba(16, 185, 129, 0.25);
+
+  --jewel-amber: #f59e0b;
+  --jewel-amber-bg: rgba(245, 158, 11, 0.08);
+  --jewel-amber-border: rgba(245, 158, 11, 0.25);
+
+  --jewel-cyan: #0284c7;
+  --jewel-cyan-bg: rgba(2, 132, 199, 0.08);
+  --jewel-cyan-border: rgba(2, 132, 199, 0.25);
+
+  --jewel-purple: #8b5cf6;
+  --jewel-purple-bg: rgba(139, 92, 246, 0.08);
+  --jewel-purple-border: rgba(139, 92, 246, 0.25);
+
+  --jewel-rose: #f43f5e;
+  --jewel-rose-bg: rgba(244, 63, 94, 0.08);
+  --jewel-rose-border: rgba(244, 63, 94, 0.25);
+
+  --jewel-whatsapp: #25d366;
+  --jewel-whatsapp-hover: #22bf5b;
+
+  /* ----------------------------------------------------------------------------
+   * Pinterest Generous Radius
+   * ------------------------------------------------------------------------- */
+  --mono-radius-pill: 9999px;
+  --mono-radius-card: 20px;
+  --mono-radius-panel: 16px;
+  --mono-radius-btn: 12px;
+  --mono-radius-input: 10px;
+  --mono-radius-sm: 8px;
+
+  /* ----------------------------------------------------------------------------
+   * Fluid Physics Transitions
+   * ------------------------------------------------------------------------- */
+  --mono-transition-fast: 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  --mono-transition-base: 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  --mono-transition-smooth: 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ------------------------------------------------------------------------------
+ * DARK MODE TOKEN OVERRIDES
+ * --------------------------------------------------------------------------- */
+.dark {
+  --mono-canvas: #09090b;             /* Pitch zinc black */
+  --mono-surface: #121214;            /* Dark graphite card surface */
+  --mono-surface-subtle: #18181b;     /* Zinc 900 */
+  --mono-surface-muted: #27272a;      /* Zinc 800 */
+  --mono-surface-hover: #1c1c1f;
+  --mono-surface-active: #27272a;
+
+  --mono-text-primary: #fafafa;       /* Crisp zinc 50 */
+  --mono-text-secondary: #d4d4d8;     /* Zinc 300 */
+  --mono-text-muted: #a1a1aa;         /* Zinc 400 */
+  --mono-text-subtle: #71717a;        /* Zinc 500 */
+  --mono-text-inverted: #09090b;
+
+  --mono-border: #27272a;             /* Zinc 800 razor border */
+  --mono-border-subtle: #18181b;
+  --mono-border-strong: #3f3f46;      /* Zinc 700 */
+  --mono-border-active: #ffffff;
+
+  --mono-solid: #fafafa;
+  --mono-solid-hover: #e4e4e7;
+  --mono-solid-active: #ffffff;
+  --mono-solid-fg: #09090b;
+
+  --mono-pill-bg: #1c1c1f;
+  --mono-pill-fg: #e4e4e7;
+  --mono-pill-border: #27272a;
+  --mono-pill-active-bg: #ffffff;
+  --mono-pill-active-fg: #09090b;
+
+  --mono-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --mono-shadow-sm: 0 2px 8px -2px rgba(0, 0, 0, 0.5);
+  --mono-shadow-md: 0 8px 24px -4px rgba(0, 0, 0, 0.6);
+  --mono-shadow-lg: 0 16px 36px -6px rgba(0, 0, 0, 0.7);
+  --mono-shadow-pin: 0 4px 20px -2px rgba(0, 0, 0, 0.5);
+}
+
+/* ==============================================================================
+ * MONOCHROMATIC PINTEREST-STYLE REUSABLE CLASSES
+ * ============================================================================== */
+
+/* 1. Base Container & Surfaces */
+.mono-page {
+  width: 100%;
+  min-height: 100%;
+  background: var(--mono-canvas);
+  color: var(--mono-text-primary);
+  padding: 32px;
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 2. Pinterest Modular Pin Cards */
+.mono-card {
+  background: var(--mono-surface);
+  border: 1px solid var(--mono-border);
+  border-radius: var(--mono-radius-card);
+  padding: 24px;
+  box-shadow: var(--mono-shadow-sm);
+  transition: transform var(--mono-transition-base), box-shadow var(--mono-transition-base), border-color var(--mono-transition-base);
+  position: relative;
+  overflow: hidden;
+}
+
+.mono-card-interactive {
+  cursor: pointer;
+}
+
+.mono-card-interactive:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--mono-shadow-md);
+  border-color: var(--mono-border-strong);
+}
+
+/* 3. Typography Helpers */
+.mono-title {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--mono-text-primary);
+  margin: 0;
+  line-height: 1.25;
+}
+
+.mono-subtitle {
+  font-size: 14px;
+  color: var(--mono-text-secondary);
+  margin-top: 6px;
+  margin-bottom: 0;
+  line-height: 1.5;
+}
+
+.mono-heading-sm {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--mono-text-primary);
+  margin: 0;
+}
+
+.mono-stat-value {
+  font-size: 32px;
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  color: var(--mono-text-primary);
+  line-height: 1.1;
+  margin: 8px 0 4px 0;
+}
+
+/* 4. Badges, Pills & Chips */
+.mono-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: var(--mono-radius-pill);
+  background: var(--mono-pill-bg);
+  color: var(--mono-pill-fg);
+  border: 1px solid var(--mono-pill-border);
+  font-size: 12px;
+  font-weight: 550;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.mono-pill-solid {
+  background: var(--mono-solid);
+  color: var(--mono-solid-fg);
+  border-color: var(--mono-solid);
+}
+
+.mono-pill-tag {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 3px 8px;
+}
+
+/* 5. Monochromatic Buttons */
+.mono-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: var(--mono-radius-pill);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all var(--mono-transition-fast);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.mono-btn-primary {
+  background: var(--mono-solid);
+  color: var(--mono-solid-fg);
+  border-color: var(--mono-solid);
+}
+
+.mono-btn-primary:hover {
+  background: var(--mono-solid-hover);
+  border-color: var(--mono-solid-hover);
+  transform: translateY(-1px);
+}
+
+.mono-btn-primary:active {
+  transform: translateY(0);
+}
+
+.mono-btn-secondary {
+  background: var(--mono-surface);
+  color: var(--mono-text-primary);
+  border-color: var(--mono-border);
+  box-shadow: var(--mono-shadow-xs);
+}
+
+.mono-btn-secondary:hover {
+  background: var(--mono-surface-hover);
+  border-color: var(--mono-border-strong);
+  transform: translateY(-1px);
+}
+
+.mono-btn-ghost {
+  background: transparent;
+  color: var(--mono-text-secondary);
+  border-color: transparent;
+}
+
+.mono-btn-ghost:hover {
+  background: var(--mono-surface-hover);
+  color: var(--mono-text-primary);
+}
+
+/* 6. Form Inputs & Controls */
+.mono-input {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: var(--mono-radius-btn);
+  background: var(--mono-surface);
+  border: 1px solid var(--mono-border);
+  color: var(--mono-text-primary);
+  font-size: 13px;
+  transition: border-color var(--mono-transition-fast), box-shadow var(--mono-transition-fast);
+  outline: none;
+  box-sizing: border-box;
+}
+
+.mono-input:focus {
+  border-color: var(--mono-border-active);
+  box-shadow: 0 0 0 1px var(--mono-border-active);
+}
+
+.mono-input::placeholder {
+  color: var(--mono-text-subtle);
+}
+
+/* 7. Indicator Dots & Pulsing Live Badges */
+.mono-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--mono-text-primary);
+  display: inline-block;
+  vertical-align: middle;
+}
+
+/* Glowing Neon Emerald Dot (Default for Pulse / Live) */
+.mono-dot-pulse {
+  position: relative;
+  background: var(--jewel-emerald) !important;
+  box-shadow: 0 0 6px var(--jewel-emerald-glow);
+}
+
+.mono-dot-pulse::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 1.5px solid var(--jewel-emerald);
+  animation: monoPulse 1.8s infinite cubic-bezier(0, 0, 0.2, 1);
+}
+
+.mono-dot-emerald {
+  background: var(--jewel-emerald) !important;
+  box-shadow: 0 0 5px var(--jewel-emerald-glow);
+}
+
+.mono-dot-amber {
+  background: var(--jewel-amber) !important;
+  box-shadow: 0 0 5px rgba(245, 158, 11, 0.4);
+}
+
+.mono-dot-rose {
+  background: var(--jewel-rose) !important;
+  box-shadow: 0 0 5px rgba(244, 63, 94, 0.4);
+}
+
+@keyframes monoPulse {
+  0% { transform: scale(0.9); opacity: 0.9; }
+  60% { transform: scale(2.4); opacity: 0; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+
+/* ── Semantic Jewel-Tinted Badges ──────────────────────────── */
+.mono-badge-emerald {
+  background: var(--jewel-emerald-bg) !important;
+  color: #059669 !important;
+  border: 1px solid var(--jewel-emerald-border) !important;
+}
+
+.mono-badge-amber {
+  background: var(--jewel-amber-bg) !important;
+  color: #d97706 !important;
+  border: 1px solid var(--jewel-amber-border) !important;
+}
+
+.mono-badge-cyan {
+  background: var(--jewel-cyan-bg) !important;
+  color: #0284c7 !important;
+  border: 1px solid var(--jewel-cyan-border) !important;
+}
+
+.mono-badge-purple {
+  background: var(--jewel-purple-bg) !important;
+  color: #7c3aed !important;
+  border: 1px solid var(--jewel-purple-border) !important;
+}
+
+.mono-badge-rose {
+  background: var(--jewel-rose-bg) !important;
+  color: #e11d48 !important;
+  border: 1px solid var(--jewel-rose-border) !important;
+}
+
+/* ── Code & Syntax Highlighting Dark Theme ─────────────────── */
+.syntax-code-box {
+  background: #09090b;
+  color: #e4e4e7;
+  border-radius: var(--mono-radius-md);
+  border: 1px solid #27272a;
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 12.5px;
+  line-height: 1.6;
+  position: relative;
+  overflow: hidden;
+}
+
+.syntax-tag {
+  color: #38bdf8;
+  font-weight: 600;
+}
+
+.syntax-attr {
+  color: #fbbf24;
+}
+
+.syntax-string {
+  color: #4ade80;
+}
+
+.syntax-comment {
+  color: #64748b;
+  font-style: italic;
+}
+
+.syntax-key {
+  color: #38bdf8;
+  font-weight: 500;
+}
+
+.syntax-number {
+  color: #fb923c;
+}
+
+.syntax-boolean {
+  color: #c084fc;
+  font-weight: 600;
+}
+
+.syntax-null {
+  color: #94a3b8;
+  font-style: italic;
+}
+
+.syntax-punctuation {
+  color: #71717a;
+}
+
+/* 8. Dividers */
+.mono-divider {
+  height: 1px;
+  width: 100%;
+  background: var(--mono-border);
+  border: none;
+  margin: 16px 0;
+}
+
+/* 9. Grid Layouts */
+.mono-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+@media (max-width: 1200px) {
+  .mono-grid-4 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .mono-grid-4 {
+    grid-template-columns: 1fr;
+  }
+  .mono-page {
+    padding: 16px;
+  }
+}
+
+.meta-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 640px) {
+  .meta-cards-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+  }
+}
+
+/* 10. Modals & Dialogs */
+.mono-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(5px);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: monoModalFade 0.15s ease-out;
+}
+
+.mono-modal {
+  background: var(--mono-surface);
+  border: 1px solid var(--mono-border);
+  border-radius: var(--mono-radius-card);
+  max-width: 560px;
+  width: 100%;
+  box-shadow: var(--mono-shadow-lg);
+  overflow: hidden;
+  animation: monoModalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  color: var(--mono-text-primary);
+}
+
+.mono-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--mono-border);
+}
+
+.mono-modal-body {
+  padding: 24px;
+  max-height: 72vh;
+  overflow-y: auto;
+}
+
+.mono-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--mono-border);
+  background: var(--mono-surface-subtle);
+}
+
+@keyframes monoModalFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes monoModalPop {
+  from { opacity: 0; transform: scale(0.96) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* 11. Tables & Lists */
+.mono-table-container {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--mono-border);
+  border-radius: var(--mono-radius-card);
+  background: var(--mono-surface);
+  box-shadow: var(--mono-shadow-sm);
+  display: block;
+  position: relative;
+  scrollbar-width: thin;
+  overscroll-behavior-x: contain;
+}
+
+.mono-table-container::-webkit-scrollbar {
+  height: 6px;
+}
+
+.mono-table-container::-webkit-scrollbar-track {
+  background: var(--mono-surface-subtle);
+  border-radius: 999px;
+}
+
+.mono-table-container::-webkit-scrollbar-thumb {
+  background: var(--mono-border-strong);
+  border-radius: 999px;
+}
+
+.mono-table-container::-webkit-scrollbar-thumb:hover {
+  background: var(--mono-text-muted);
+}
+
+.mono-table {
+  width: 100%;
+  min-width: 720px; /* Guarantees column legibility & activates smooth native horizontal scrolling on mobile */
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+
+.mono-table th {
+  padding: 12px 18px;
+  font-weight: 600;
+  color: var(--mono-text-muted);
+  border-bottom: 1px solid var(--mono-border);
+  background: var(--mono-surface-subtle);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.mono-table td {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--mono-border-subtle);
+  color: var(--mono-text-primary);
+  vertical-align: middle;
+}
+
+.mono-table tr:last-child td {
+  border-bottom: none;
+}
+
+.mono-table tr:hover td {
+  background: var(--mono-surface-hover);
+}
+
+@media (max-width: 640px) {
+  .mono-table-container {
+    border-radius: 10px;
+    background:
+      linear-gradient(to right, var(--mono-surface) 30%, rgba(255, 255, 255, 0)),
+      linear-gradient(to right, rgba(255, 255, 255, 0), var(--mono-surface) 70%) 100% 0,
+      radial-gradient(farthest-side at 0 50%, rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0)),
+      radial-gradient(farthest-side at 100% 50%, rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0)) 100% 0;
+    background-repeat: no-repeat;
+    background-color: var(--mono-surface);
+    background-size: 40px 100%, 40px 100%, 14px 100%, 14px 100%;
+    background-attachment: local, local, scroll, scroll;
+  }
+  .mono-table th {
+    padding: 10px 14px;
+    font-size: 12px;
+  }
+  .mono-table td {
+    padding: 11px 14px;
+    font-size: 12px;
+  }
+}
+
+/* 12. Select Dropdown */
+.mono-select {
+  width: 100%;
+  padding: 8px 36px 8px 14px;
+  border-radius: var(--mono-radius-btn);
+  background-color: var(--mono-surface);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2371717a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 14px;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  border: 1px solid var(--mono-border);
+  color: var(--mono-text-primary);
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  cursor: pointer;
+  transition: all var(--mono-transition-fast);
+  box-sizing: border-box;
+  line-height: 1.4;
+}
+
+.mono-select:hover:not(:disabled) {
+  border-color: var(--mono-border-strong);
+}
+
+.mono-select:focus {
+  border-color: var(--mono-border-active);
+  box-shadow: 0 0 0 1px var(--mono-border-active);
+}
+
+.mono-select:disabled,
+.mono-input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  background-color: var(--mono-surface-subtle);
+}
+
+/* 13. Monochromatic Segmented Tabs & Filter Pills */
+.mono-tabs-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: var(--mono-surface-subtle);
+  padding: 3px;
+  border-radius: var(--mono-radius-pill);
+  border: 1px solid var(--mono-border);
+  box-sizing: border-box;
+}
+
+.mono-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: var(--mono-radius-pill);
+  font-size: 12px;
+  font-weight: 550;
+  letter-spacing: -0.01em;
+  color: var(--mono-text-secondary);
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all var(--mono-transition-fast);
+  white-space: nowrap;
+  user-select: none;
+  font-family: inherit;
+  line-height: 1.4;
+}
+
+.mono-tab:hover {
+  color: var(--mono-text-primary);
+  background: var(--mono-surface-hover);
+}
+
+.mono-tab.active,
+.mono-tab[data-active="true"] {
+  background: var(--mono-solid) !important;
+  color: var(--mono-solid-fg) !important;
+  border-color: var(--mono-solid) !important;
+  box-shadow: var(--mono-shadow-xs);
+  font-weight: 600;
+}
+
+.mono-tab.active:hover {
+  background: var(--mono-solid-hover) !important;
+  color: var(--mono-solid-fg) !important;
+}
+
+/* Standalone tactile filter pill */
+.mono-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: var(--mono-radius-pill);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--mono-text-secondary);
+  background: var(--mono-surface);
+  border: 1px solid var(--mono-border);
+  cursor: pointer;
+  transition: all var(--mono-transition-fast);
+  white-space: nowrap;
+  user-select: none;
+  font-family: inherit;
+  line-height: 1.4;
+}
+
+.mono-filter-pill:hover {
+  color: var(--mono-text-primary);
+  border-color: var(--mono-border-strong);
+  background: var(--mono-surface-hover);
+}
+
+.mono-filter-pill.active {
+  background: var(--mono-solid) !important;
+  color: var(--mono-solid-fg) !important;
+  border-color: var(--mono-solid) !important;
+  font-weight: 600;
+  box-shadow: var(--mono-shadow-xs);
+}
+
+/* Button Size Modifiers */
+.mono-btn-sm {
+  padding: 5px 12px;
+  font-size: 12px;
+  height: 30px;
+}
+
+.mono-btn-xs {
+  padding: 2px 8px;
+  font-size: 11px;
+  height: 24px;
+}
+
+.mono-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+

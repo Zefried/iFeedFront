@@ -1,0 +1,217 @@
+/* ==============================================================================
+ * MONOCHROMATIC PINTEREST-STYLE LOGIN PAGE
+ * ============================================================================== */
+
+/* Page */
+.lg-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--mono-canvas);
+  color: var(--mono-text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Background Subtle Dot Grid */
+.lg-grid-overlay {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--mono-border) 1px, transparent 1px);
+  background-size: 24px 24px;
+  opacity: 0.6;
+}
+
+.lg-bg-effects {
+  display: none;
+}
+
+/* Card */
+.lg-login-card {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 400px;
+  padding: 36px 32px;
+  border-radius: var(--mono-radius-card);
+  background: var(--mono-surface);
+  border: 1px solid var(--mono-border);
+  box-shadow: var(--mono-shadow-lg);
+  color: var(--mono-text-primary);
+  transition: all var(--mono-transition-base);
+}
+
+/* Header */
+.lg-login-header {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.lg-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.lg-title {
+  font-size: 22px;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  margin-bottom: 6px;
+  color: var(--mono-text-primary);
+}
+
+.lg-subtitle {
+  font-size: 13.5px;
+  color: var(--mono-text-secondary);
+}
+
+/* Form */
+.lg-login-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.lg-form-group label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--mono-text-primary);
+  margin-bottom: 6px;
+  display: block;
+  letter-spacing: -0.01em;
+}
+
+/* Input */
+.lg-input-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.lg-input-wrapper input {
+  width: 100%;
+  padding: 11px 40px;
+  border-radius: var(--mono-radius-btn);
+  border: 1px solid var(--mono-border);
+  background: var(--mono-surface-subtle);
+  color: var(--mono-text-primary);
+  outline: none;
+  font-size: 13.5px;
+  transition: all var(--mono-transition-fast);
+  box-sizing: border-box;
+}
+
+.lg-input-wrapper input::placeholder {
+  color: var(--mono-text-subtle);
+}
+
+.lg-input-wrapper input:focus {
+  border-color: var(--mono-border-active);
+  background: var(--mono-surface);
+  box-shadow: 0 0 0 1px var(--mono-border-active);
+}
+
+/* Icons */
+.lg-icon {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--mono-text-muted);
+  pointer-events: none;
+  width: 16px;
+  height: 16px;
+}
+
+.lg-left {
+  left: 14px;
+}
+
+.lg-icon-btn {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: var(--mono-text-muted);
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--mono-radius-pill);
+}
+
+.lg-icon-btn:hover {
+  color: var(--mono-text-primary);
+}
+
+.lg-icon-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Button */
+.lg-login-btn {
+  width: 100%;
+  margin-top: 8px;
+  padding: 11px;
+  border-radius: var(--mono-radius-pill);
+  border: 1px solid var(--mono-solid);
+  background: var(--mono-solid);
+  color: var(--mono-solid-fg);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--mono-transition-fast);
+}
+
+.lg-login-btn:hover:not(:disabled) {
+  background: var(--mono-solid-hover);
+  border-color: var(--mono-solid-hover);
+  transform: translateY(-1px);
+}
+
+.lg-login-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Error */
+.lg-error-text {
+  font-size: 12px;
+  color: var(--mono-text-primary);
+  background: var(--mono-surface-subtle);
+  border: 1px solid var(--mono-border);
+  padding: 8px 12px;
+  border-radius: var(--mono-radius-btn);
+  margin: 0;
+}
+
+/* Footer */
+.lg-login-note {
+  margin-top: 20px;
+  font-size: 11.5px;
+  text-align: center;
+  color: var(--mono-text-muted);
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .lg-page {
+    padding: 16px;
+  }
+
+  .lg-login-card {
+    padding: 24px 20px;
+    border-radius: var(--mono-radius-panel);
+  }
+
+  .lg-title {
+    font-size: 20px;
+  }
+}

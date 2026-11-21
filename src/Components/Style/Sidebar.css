@@ -1,0 +1,247 @@
+/* ==============================================================================
+ * MONOCHROMATIC PINTEREST-STYLE SIDEBAR
+ * ============================================================================== */
+
+.sidebar {
+  flex: 0 0 250px;
+  width: 250px;
+  height: 100vh;
+  padding: 16px 12px;
+  box-sizing: border-box;
+  background: var(--mono-surface);
+  color: var(--mono-text-secondary);
+  border-right: 1px solid var(--mono-border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: width var(--mono-transition-base), flex-basis var(--mono-transition-base), background var(--mono-transition-base), border-color var(--mono-transition-base);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif;
+  user-select: none;
+}
+
+.sidebar.open {
+  width: 250px;
+  flex-basis: 250px;
+}
+
+.sidebar.closed {
+  width: 72px;
+  flex-basis: 72px;
+  padding: 16px 8px;
+}
+
+.sidebar.closed .sidebar-brand {
+  justify-content: center;
+  padding: 8px 0 16px 0;
+}
+
+.sidebar.closed .menu-item {
+  justify-content: center;
+  padding: 10px 0;
+}
+
+.sidebar.closed .menu-left {
+  justify-content: center;
+  gap: 0;
+}
+
+.sidebar.closed .submenu {
+  display: none;
+}
+
+.sidebar.closed .brand-name,
+.sidebar.closed .menu-left span,
+.sidebar.closed .chevron {
+  display: none;
+}
+
+/* Brand Header */
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 8px 16px 8px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--mono-border-subtle);
+  white-space: nowrap;
+  color: var(--mono-text-primary);
+}
+
+.brand-logo {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: var(--mono-solid) !important;
+  color: var(--mono-solid-fg) !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  box-shadow: var(--mono-shadow-xs);
+}
+
+.brand-name {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--mono-text-primary);
+}
+
+/* Nav list */
+.nav {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 2px;
+}
+
+/* Menu Item (Pinterest Pill Aesthetic) */
+.menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  border-radius: var(--mono-radius-pill);
+  cursor: pointer;
+  transition: all var(--mono-transition-fast);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--mono-text-secondary);
+}
+
+.menu-item:hover {
+  background: var(--mono-surface-hover);
+  color: var(--mono-text-primary);
+}
+
+.menu-item.active {
+  background: var(--mono-solid);
+  color: var(--mono-solid-fg);
+  font-weight: 600;
+  box-shadow: var(--mono-shadow-xs);
+}
+
+.menu-item.active .chevron {
+  color: var(--mono-solid-fg);
+}
+
+.menu-item.has-active-child {
+  color: var(--mono-text-primary);
+  font-weight: 600;
+}
+
+.menu-item.has-active-child .chevron {
+  color: var(--mono-text-primary);
+}
+
+/* Left side (icon + label) */
+.menu-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.menu-left span {
+  letter-spacing: -0.01em;
+}
+
+/* Chevron */
+.chevron {
+  color: var(--mono-text-muted);
+  transition: transform var(--mono-transition-fast);
+}
+
+.chevron.rotate {
+  transform: rotate(180deg);
+}
+
+/* Submenu Tree */
+.submenu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-left: 18px;
+  margin-top: 4px;
+  margin-bottom: 6px;
+  padding-left: 10px;
+  border-left: 1.5px solid var(--mono-border);
+  font-size: 13px;
+  animation: submenuFadeIn 0.15s ease-out;
+}
+
+@keyframes submenuFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.submenu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: var(--mono-radius-pill);
+  cursor: pointer;
+  color: var(--mono-text-muted);
+  transition: all var(--mono-transition-fast);
+  font-weight: 500;
+}
+
+.submenu-item:hover {
+  background: var(--mono-surface-hover);
+  color: var(--mono-text-primary);
+}
+
+.submenu-item.active {
+  background: var(--mono-surface-subtle);
+  color: var(--mono-text-primary);
+  font-weight: 600;
+}
+
+.submenu-icon {
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.submenu-label {
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Responsive Mobile Sidebar */
+@media (max-width: 767px) {
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 100;
+    width: 250px !important;
+    flex-basis: 250px;
+    transform: translateX(-100%);
+    transition: transform var(--mono-transition-smooth);
+    box-shadow: var(--mono-shadow-lg);
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+  }
+
+  .sidebar.closed {
+    transform: translateX(-100%);
+  }
+}
