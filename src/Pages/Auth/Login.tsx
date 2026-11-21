@@ -15,12 +15,13 @@ interface LoginPayload {
 }
 
 interface LoginResponse {
-  status: boolean;
+  success?: boolean;
+  status?: boolean;
   data: {
     user: User;
     token: string;
   };
-  code: number;
+  message?: string;
 }
 
 interface ApiError {
@@ -77,9 +78,9 @@ export const Login = () => {
             password,
           };
 
-          const res = await api.post<LoginResponse>("/login", payload);
+          const res = await api.post<LoginResponse>("/v1/auth/login", payload);
         
-          if (res.data.status) {
+          if (res.data.success || res.data.status) {
             login(res.data.data.token, res.data.data.user); 
             navigate("/dashboard"); 
           }
