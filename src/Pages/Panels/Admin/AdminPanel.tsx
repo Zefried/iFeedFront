@@ -10,7 +10,9 @@ import {
   RefreshCw,
   CheckCircle,
   Server,
+  Bot,
 } from "lucide-react";
+import { PlaygroundView } from "./Playground/PlaygroundView";
 import "./Styles/AdminPanel.css";
 
 interface HealthData {
@@ -22,6 +24,7 @@ interface HealthData {
 }
 
 export const AdminPanel: React.FC = () => {
+  const [activeTab, setActiveTab] = useState<"diagnostics" | "playground">("playground");
   const [health, setHealth] = useState<HealthData | null>(null);
   const [categoriesCount, setCategoriesCount] = useState<number>(0);
   const [subCount, setSubCount] = useState<number>(0);
@@ -81,8 +84,30 @@ export const AdminPanel: React.FC = () => {
         </div>
       </div>
 
-      {/* Metrics Grid */}
-      <div className="adm-grid">
+      {/* Navigation Tabs */}
+      <div className="adm-nav-tabs">
+        <button
+          onClick={() => setActiveTab("playground")}
+          className={`adm-tab-btn ${activeTab === "playground" ? "active" : ""}`}
+        >
+          <Bot size={15} />
+          <span>AI & Voice Playground</span>
+        </button>
+        <button
+          onClick={() => setActiveTab("diagnostics")}
+          className={`adm-tab-btn ${activeTab === "diagnostics" ? "active" : ""}`}
+        >
+          <Activity size={15} />
+          <span>System Diagnostics</span>
+        </button>
+      </div>
+
+      {activeTab === "playground" ? (
+        <PlaygroundView />
+      ) : (
+        <>
+          {/* Metrics Grid */}
+          <div className="adm-grid">
         {/* System Status */}
         <div className="adm-stat-card">
           <div className="adm-stat-top">
@@ -163,6 +188,8 @@ export const AdminPanel: React.FC = () => {
           </Link>
         </div>
       </div>
+      </>
+      )}
     </div>
   );
 };

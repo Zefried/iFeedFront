@@ -59,6 +59,42 @@
   gap: 10px;
 }
 
+/* Admin Navigation Tabs */
+.adm-nav-tabs {
+  display: flex;
+  gap: 8px;
+  background: var(--mono-surface);
+  border: 1px solid var(--mono-border);
+  padding: 6px;
+  border-radius: 10px;
+  width: fit-content;
+}
+
+.adm-tab-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--mono-text-muted);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.adm-tab-btn:hover {
+  color: var(--mono-text-primary);
+  background: var(--mono-surface-subtle);
+}
+
+.adm-tab-btn.active {
+  color: #ffffff;
+  background: #2563eb;
+}
+
 .adm-btn-refresh {
   display: flex;
   align-items: center;
