@@ -21,17 +21,24 @@ export function usePlaygroundChat() {
   const [sessionId, setSessionId] = useState<string>(() => `pg_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`);
 
   const currentAudioRef = useRef<HTMLAudioElement | null>(null);
+  const audioCancelRef = useRef<boolean>(false);
   const abortControllerRef = useRef<AbortController | null>(null);
 
-  const clearMessages = useCallback(() => {
+  const stopAudio = useCallback(() => {
+    audioCancelRef.current = true;
     if (currentAudioRef.current) {
       currentAudioRef.current.pause();
       currentAudioRef.current = null;
     }
     setActiveAudioId(null);
+    setAudioLoadingId(null);
+  }, []);
+
+  const clearMessages = useCallback(() => {
+    stopAudio();
     setMessages([]);
     setSessionId(`pg_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`);
-  }, []);
+  }, [stopAudio]);
 
   const sendMessage = useCallback(async (content: string, groundedContext?: string) => {
     if (!content.trim() || isStreaming) return;
@@ -81,6 +88,29 @@ export function usePlaygroundChat() {
       const reader = response.body.getReader();
       const decoder = new TextDecoder('utf-8');
       let buffer = '';
+      const wordQueue: string[] = [];
+      let streamDone = false;
+      let finalLatency: number | undefined;
+
+      const drainTimer = window.setInterval(() => {
+        if (wordQueue.length > 0) {
+          const nextWord = wordQueue.shift()!;
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === botMsgId ? { ...m, content: m.content + nextWord } : m
+            )
+          );
+        } else if (streamDone) {
+          window.clearInterval(drainTimer);
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === botMsgId
+                ? { ...m, isStreaming: false, latencyMs: finalLatency }
+                : m
+            )
+          );
+        }
+      }, 18);
 
       while (true) {
         const { done, value } = await reader.read();
@@ -106,26 +136,19 @@ export function usePlaygroundChat() {
                     : m
                 )
               );
-            } else if (event.type === 'token') {
-              setMessages((prev) =>
-                prev.map((m) =>
-                  m.id === botMsgId ? { ...m, content: m.content + event.content } : m
-                )
-              );
+            } else if (event.type === 'token' && event.content) {
+              const words = event.content.split(/(\s+)/).filter(Boolean);
+              wordQueue.push(...words);
             } else if (event.type === 'done') {
-              setMessages((prev) =>
-                prev.map((m) =>
-                  m.id === botMsgId
-                    ? { ...m, isStreaming: false, latencyMs: event.latencyMs }
-                    : m
-                )
-              );
+              finalLatency = event.latencyMs;
+              streamDone = true;
             }
           } catch {
             // ignore partial json
           }
         }
       }
+      streamDone = true;
     } catch (err: any) {
       if (err.name !== 'AbortError') {
         setMessages((prev) =>
@@ -142,61 +165,57 @@ export function usePlaygroundChat() {
     }
   }, [sessionId, isStreaming]);
 
-  const playAudio = useCallback(async (messageId: string, text: string) => {
-    // If clicking already playing message, pause and clear
-    if (activeAudioId === messageId && currentAudioRef.current) {
-      currentAudioRef.current.pause();
-      currentAudioRef.current = null;
-      setActiveAudioId(null);
-      return;
-    }
-
-    if (currentAudioRef.current) {
-      currentAudioRef.current.pause();
-      currentAudioRef.current = null;
-    }
-
-    const targetMsg = messages.find((m) => m.id === messageId);
-    let base64 = targetMsg?.audioBase64;
-
-    if (!base64) {
-      try {
-        setAudioLoadingId(messageId);
-        const res = await api.post('/v1/ai/voice/tts', { text });
-        if (res.data?.success && res.data?.data?.audioBase64) {
-          base64 = res.data.data.audioBase64;
-          setMessages((prev) =>
-            prev.map((m) => (m.id === messageId ? { ...m, audioBase64: base64 } : m))
-          );
-        } else {
-          return;
-        }
-      } catch (err) {
-        console.error('Audio synthesis failed:', err);
-        return;
-      } finally {
-        setAudioLoadingId(null);
-      }
-    }
-
-    if (base64) {
-      const audio = new Audio(`data:audio/mp3;base64,${base64}`);
+  const playSingleBase64 = useCallback((b64: string, messageId: string): Promise<void> => {
+    return new Promise((resolve) => {
+      const mime = b64.startsWith('UklGR') ? 'audio/wav' : 'audio/mp3';
+      const audio = new Audio(`data:${mime};base64,${b64}`);
       currentAudioRef.current = audio;
       setActiveAudioId(messageId);
 
-      audio.onended = () => {
-        setActiveAudioId(null);
-        currentAudioRef.current = null;
-      };
+      const done = () => resolve();
+      audio.onended = done;
+      audio.onpause = done;
+      audio.onerror = done;
+      audio.play().catch(done);
+    });
+  }, []);
 
-      audio.onerror = () => {
-        setActiveAudioId(null);
-        currentAudioRef.current = null;
-      };
-
-      audio.play().catch(console.error);
+  const playAudio = useCallback(async (messageId: string, text: string) => {
+    if (activeAudioId === messageId) {
+      stopAudio();
+      return;
     }
-  }, [activeAudioId, messages]);
+
+    stopAudio();
+    audioCancelRef.current = false;
+
+    const targetMsg = messages.find((m) => m.id === messageId);
+    if (targetMsg?.audioBase64) {
+      await playSingleBase64(targetMsg.audioBase64, messageId);
+      stopAudio();
+      return;
+    }
+
+    const chunks = text.trim().match(/\S+(?:\s+\S+){0,26}/g) || [text];
+    const getAudio = (t: string) =>
+      api.post('/v1/ai/voice/tts', { text: t })
+        .then((r) => (r.data?.success ? (r.data.data?.audioBase64 as string) : undefined))
+        .catch(() => undefined);
+
+    setAudioLoadingId(messageId);
+    let nextAudio = getAudio(chunks[0]);
+
+    for (let i = 0; i < chunks.length; i++) {
+      const b64 = await nextAudio;
+      if (i === 0) setAudioLoadingId(null);
+      if (!b64 || audioCancelRef.current) break;
+
+      if (i + 1 < chunks.length) nextAudio = getAudio(chunks[i + 1]);
+      await playSingleBase64(b64, messageId);
+    }
+
+    stopAudio();
+  }, [activeAudioId, messages, playSingleBase64, stopAudio]);
 
   return {
     messages,

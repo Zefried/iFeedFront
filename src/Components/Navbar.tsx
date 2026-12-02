@@ -37,7 +37,7 @@ export const Navbar = ({
       <div className="flex items-center gap-3">
         <PanelLeft
           size={18}
-          className="cursor-pointer text-muted-foreground hover:text-foreground transition-colors"
+          className="nav-sidebar-toggle cursor-pointer text-muted-foreground hover:text-foreground transition-colors"
           onClick={() => setSidebarOpen((prev) => !prev)}
         />
         <span className="nav-title">{pageTitle}</span>

@@ -1,0 +1,231 @@
+/* ==============================================================================
+   MATERIAL DESIGN 3 (MD3) MOBILE & ADAPTIVE TOKENS
+   Zero desktop disruption — enhances touch, elevation, and mobile navigation.
+   ============================================================================== */
+
+:root {
+  --md-radius-card: 20px;
+  --md-radius-sheet: 28px;
+  --md-radius-fab: 16px;
+  --md-radius-pill: 9999px;
+
+  --md-touch-min: 48px;
+  --md-nav-height: 72px;
+
+  --md-elevation-1: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.05);
+  --md-elevation-2: 0 4px 12px rgba(0, 0, 0, 0.1), 0 2px 4px rgba(0, 0, 0, 0.06);
+  --md-elevation-3: 0 10px 28px rgba(0, 0, 0, 0.16), 0 4px 10px rgba(0, 0, 0, 0.08);
+
+  --md-primary: #2563eb;
+  --md-primary-container: rgba(37, 99, 235, 0.14);
+  --md-on-primary-container: #1d4ed8;
+}
+
+.dark {
+  --md-primary: #60a5fa;
+  --md-primary-container: rgba(96, 165, 250, 0.18);
+  --md-on-primary-container: #93c5fd;
+}
+
+/* MD3 Surface Card */
+.md-card {
+  background: var(--mono-surface);
+  border: 1px solid var(--mono-border);
+  border-radius: var(--md-radius-card);
+  box-shadow: var(--md-elevation-1);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.md-card:active {
+  transform: scale(0.992);
+}
+
+.md-page-wrap {
+  padding: 28px 24px;
+}
+
+@media (max-width: 768px) {
+  .md-page-wrap {
+    padding: 12px 12px;
+  }
+
+  .nav-sidebar-toggle {
+    display: none !important;
+  }
+
+  .navbar {
+    height: 58px !important;
+    padding: 0 16px !important;
+  }
+
+  .nav-title {
+    font-size: 17px !important;
+    font-weight: 700 !important;
+  }
+}
+
+/* MD3 Floating Action Button */
+.md-fab {
+  position: fixed;
+  right: 20px;
+  bottom: 24px;
+  z-index: 40;
+  min-width: 56px;
+  height: 56px;
+  padding: 0 18px;
+  border-radius: var(--md-radius-fab);
+  background: var(--md-primary);
+  color: #ffffff;
+  border: none;
+  box-shadow: var(--md-elevation-3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.md-fab:active {
+  transform: scale(0.94);
+  filter: brightness(0.95);
+}
+
+/* MD3 Mobile Bottom Navigation Bar (Hidden on Desktop) */
+.md-bottom-nav {
+  display: none;
+}
+
+/* MD3 Modal Bottom Sheet */
+.md-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: mdFadeIn 0.18s ease;
+}
+
+.md-sheet {
+  width: 100%;
+  max-width: 540px;
+  max-height: 85vh;
+  overflow-y: auto;
+  background: var(--mono-surface);
+  border-top-left-radius: var(--md-radius-sheet);
+  border-top-right-radius: var(--md-radius-sheet);
+  box-shadow: var(--md-elevation-3);
+  padding: 12px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+  animation: mdSlideUp 0.22s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.md-sheet-handle {
+  width: 36px;
+  height: 4px;
+  border-radius: var(--md-radius-pill);
+  background: var(--mono-border-strong);
+  margin: 0 auto 14px;
+}
+
+.md-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.md-sheet-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--mono-text-primary);
+}
+
+@keyframes mdFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes mdSlideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+/* ==============================================================================
+   MOBILE ADAPTATION (< 768px): Android Material Navigation & Touch Ergonomics
+   ============================================================================== */
+@media (max-width: 768px) {
+  .main-div {
+    padding-bottom: calc(var(--md-nav-height) + 18px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .app-fullscreen-chat .navbar,
+  .app-fullscreen-chat .md-bottom-nav {
+    display: none !important;
+  }
+
+  .app-fullscreen-chat .main-div {
+    padding-bottom: 0 !important;
+  }
+
+  .md-fab {
+    bottom: calc(var(--md-nav-height) + 16px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .md-bottom-nav {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 45;
+    height: calc(var(--md-nav-height) + env(safe-area-inset-bottom, 0px));
+    padding: 6px 8px env(safe-area-inset-bottom, 0px);
+    background: var(--mono-surface);
+    border-top: 1px solid var(--mono-border);
+    box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.06);
+    align-items: center;
+    justify-content: space-around;
+  }
+
+  .md-bottom-nav-item {
+    flex: 1;
+    min-height: var(--md-touch-min);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    text-decoration: none;
+    color: var(--mono-text-muted);
+    font-size: 11px;
+    font-weight: 500;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .md-bottom-nav-pill {
+    width: 56px;
+    height: 30px;
+    border-radius: var(--md-radius-pill);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.18s ease, color 0.18s ease;
+  }
+
+  .md-bottom-nav-item.active {
+    color: var(--md-on-primary-container);
+    font-weight: 600;
+  }
+
+  .md-bottom-nav-item.active .md-bottom-nav-pill {
+    background: var(--md-primary-container);
+    color: var(--md-on-primary-container);
+  }
+}

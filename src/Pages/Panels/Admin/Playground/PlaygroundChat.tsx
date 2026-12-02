@@ -1,7 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Send, Trash2, Sliders, MessageSquare, Bot } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Plus, ArrowUp, Trash2, Image, FileText, X, Sliders, ArrowLeft, Activity } from 'lucide-react';
 import { usePlaygroundChat } from './usePlaygroundChat';
 import { PlaygroundMessageBubble } from './PlaygroundMessageBubble';
+import { BottomSheet } from '../../../../Components/Material';
 
 interface Props {
   groundedContext: string;
@@ -10,14 +12,25 @@ interface Props {
   setShowContextDrawer: (show: boolean | ((prev: boolean) => boolean)) => void;
 }
 
+interface AttachedFile {
+  name: string;
+  type: 'image' | 'doc';
+}
+
 export const PlaygroundChat: React.FC<Props> = ({
   groundedContext,
   setGroundedContext,
-  showContextDrawer,
-  setShowContextDrawer,
 }) => {
+  const navigate = useNavigate();
   const [input, setInput] = useState<string>('');
+  const [menuOpen, setMenuOpen] = useState<boolean>(false);
+  const [uploadOpen, setUploadOpen] = useState<boolean>(false);
+  const [showTelemetry, setShowTelemetry] = useState<boolean>(false);
+  const [attachment, setAttachment] = useState<AttachedFile | null>(null);
+
   const scrollRef = useRef<HTMLDivElement | null>(null);
+  const imageInputRef = useRef<HTMLInputElement | null>(null);
+  const docInputRef = useRef<HTMLInputElement | null>(null);
 
   const {
     messages,
@@ -36,9 +49,11 @@ export const PlaygroundChat: React.FC<Props> = ({
   }, [messages]);
 
   const handleSend = () => {
-    if (!input.trim() || isStreaming) return;
-    sendMessage(input, groundedContext);
+    if ((!input.trim() && !attachment) || isStreaming) return;
+    const prefix = attachment ? `[Attached ${attachment.type}: ${attachment.name}]\n` : '';
+    sendMessage(`${prefix}${input.trim()}`, groundedContext);
     setInput('');
+    setAttachment(null);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -48,62 +63,50 @@ export const PlaygroundChat: React.FC<Props> = ({
     }
   };
 
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>, type: 'image' | 'doc') => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setAttachment({ name: file.name, type });
+    }
+    setUploadOpen(false);
+    e.target.value = '';
+  };
+
   return (
     <div className="pg-container">
-      {/* Playground Header */}
-      <div className="pg-header">
+      {/* Minimal ChatGPT/Gemini Style Top Bar */}
+      <header className="pg-header">
         <div className="pg-header-left">
-          <span className="pg-title">
-            <Bot size={18} style={{ color: '#3b82f6' }} />
-            AI & Voice Live Playground
-          </span>
-          <span className="pg-badge pg-badge-live">SSE Streaming</span>
-          <span className="pg-badge pg-badge-model">Groq (Classify) + Gemini (Paid Synthesis)</span>
+          <span className="pg-title">POV AI</span>
         </div>
 
-        <div className="pg-header-actions">
-          <button
-            onClick={() => setShowContextDrawer((prev: boolean) => !prev)}
-            className="pg-btn-secondary"
-            title="Toggle Grounded Article Context Simulator"
-          >
-            <Sliders size={13} />
-            <span>{showContextDrawer ? 'Hide Context' : 'Article Context'}</span>
-          </button>
+        {/* Minimalist Two-Line Menu Trigger */}
+        <button
+          type="button"
+          onClick={() => setMenuOpen(true)}
+          className="pg-menu-btn"
+          aria-label="Open Chat Menu"
+        >
+          <svg width="22" height="14" viewBox="0 0 22 14" fill="none">
+            <line x1="2" y1="3" x2="20" y2="3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            <line x1="8" y1="11" x2="20" y2="11" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+        </button>
+      </header>
 
-          <button onClick={clearMessages} className="pg-btn-secondary" title="Clear Session & History">
-            <Trash2 size={13} />
-            <span>Reset</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Grounded Context Simulator Drawer */}
-      {showContextDrawer && (
-        <div className="pg-context-drawer">
-          <label className="pg-context-label">
-            Simulated 300-Word News Article Context (Preloaded Grounding):
-          </label>
-          <textarea
-            value={groundedContext}
-            onChange={(e) => setGroundedContext(e.target.value)}
-            placeholder="Paste raw article text to test grounded synthesis and POV debate..."
-            className="pg-context-textarea"
-          />
-        </div>
-      )}
-
-      {/* Messages Scroll Area */}
+      {/* Messages Area */}
       <div className="pg-messages-area" ref={scrollRef}>
         {messages.length === 0 ? (
           <div className="pg-empty-state">
-            <div className="pg-empty-icon">
-              <MessageSquare size={20} />
+            <h2 className="pg-empty-heading">What's on your mind?</h2>
+            <div className="pg-quick-chips">
+              <button type="button" className="pg-chip" onClick={() => sendMessage('What is India’s benchmark repo rate?', groundedContext)}>
+                RBI Repo Rate
+              </button>
+              <button type="button" className="pg-chip" onClick={() => sendMessage('Explain inflation simply, I am confused', groundedContext)}>
+                Explain Inflation
+              </button>
             </div>
-            <p style={{ fontWeight: 500, color: '#94a3b8' }}>Playground is ready</p>
-            <p style={{ fontSize: '0.8rem' }}>
-              Send any query to test real-time PIS/CBF psychological steering, word-by-word streaming, and on-demand voice playback.
-            </p>
           </div>
         ) : (
           messages.map((m) => (
@@ -112,28 +115,122 @@ export const PlaygroundChat: React.FC<Props> = ({
               message={m}
               isPlaying={activeAudioId === m.id}
               isLoadingAudio={audioLoadingId === m.id}
+              showTelemetry={showTelemetry}
               onPlayAudio={playAudio}
             />
           ))
         )}
       </div>
 
-      {/* Bottom Input Area */}
-      <div className="pg-input-bar">
-        <textarea
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={handleKeyDown}
-          placeholder="Ask a question or test user tone (frustrated, skeptical, confused)... [Enter to send]"
-          rows={1}
-          className="pg-input"
-          disabled={isStreaming}
-        />
-        <button onClick={handleSend} disabled={!input.trim() || isStreaming} className="pg-btn-send">
-          <Send size={15} />
-          <span>Send</span>
-        </button>
+      {/* Bottom Floating Pill Input Bar */}
+      <div className="pg-input-wrap">
+        {attachment && (
+          <div className="pg-attachment-pill">
+            {attachment.type === 'image' ? <Image size={13} /> : <FileText size={13} />}
+            <span>{attachment.name}</span>
+            <button type="button" onClick={() => setAttachment(null)} aria-label="Remove attachment">
+              <X size={13} />
+            </button>
+          </div>
+        )}
+
+        <div className="pg-input-bar">
+          {/* Left Corner: + Upload Trigger */}
+          <button
+            type="button"
+            onClick={() => setUploadOpen(true)}
+            className="pg-btn-plus"
+            aria-label="Attach image or document"
+            disabled={isStreaming}
+          >
+            <Plus size={20} />
+          </button>
+
+          <textarea
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={handleKeyDown}
+            placeholder="Ask anything..."
+            rows={1}
+            className="pg-input"
+            disabled={isStreaming}
+          />
+
+          {/* Right Corner: Send Button */}
+          <button
+            type="button"
+            onClick={handleSend}
+            disabled={(!input.trim() && !attachment) || isStreaming}
+            className="pg-btn-send"
+            aria-label="Send message"
+          >
+            <ArrowUp size={18} />
+          </button>
+        </div>
       </div>
+
+      {/* Hidden File Inputs */}
+      <input
+        ref={imageInputRef}
+        type="file"
+        accept="image/*"
+        hidden
+        onChange={(e) => handleFileSelect(e, 'image')}
+      />
+      <input
+        ref={docInputRef}
+        type="file"
+        accept=".pdf,.txt,.md,.doc,.docx"
+        hidden
+        onChange={(e) => handleFileSelect(e, 'doc')}
+      />
+
+      {/* + Attachment BottomSheet */}
+      <BottomSheet open={uploadOpen} onClose={() => setUploadOpen(false)} title="Attach to Chat">
+        <div className="pg-sheet-actions">
+          <button type="button" className="pg-sheet-item" onClick={() => imageInputRef.current?.click()}>
+            <Image size={18} />
+            <span>Upload Image</span>
+          </button>
+          <button type="button" className="pg-sheet-item" onClick={() => docInputRef.current?.click()}>
+            <FileText size={18} />
+            <span>Upload Document</span>
+          </button>
+        </div>
+      </BottomSheet>
+
+      {/* Top-Right Menu BottomSheet */}
+      <BottomSheet open={menuOpen} onClose={() => setMenuOpen(false)} title="Playground Options">
+        <div className="pg-sheet-actions">
+          <button type="button" className="pg-sheet-item" onClick={() => { clearMessages(); setMenuOpen(false); }}>
+            <Trash2 size={17} />
+            <span>New Chat (Reset)</span>
+          </button>
+
+          <button type="button" className="pg-sheet-item" onClick={() => setShowTelemetry((v) => !v)}>
+            <Activity size={17} />
+            <span>PIS / CBF Telemetry: {showTelemetry ? 'ON' : 'OFF'}</span>
+          </button>
+
+          <div className="pg-sheet-context">
+            <label className="pg-context-label">
+              <Sliders size={13} style={{ display: 'inline', marginRight: 6 }} />
+              300-Word Grounded Context
+            </label>
+            <textarea
+              value={groundedContext}
+              onChange={(e) => setGroundedContext(e.target.value)}
+              placeholder="Paste article context..."
+              className="pg-context-textarea"
+            />
+          </div>
+
+          <button type="button" className="pg-sheet-item" onClick={() => { setMenuOpen(false); navigate('/dashboard'); }}>
+            <ArrowLeft size={17} />
+            <span>Back to Dashboard</span>
+          </button>
+        </div>
+      </BottomSheet>
     </div>
   );
 };

@@ -95,6 +95,47 @@
   background: #2563eb;
 }
 
+@media (max-width: 768px) {
+  .adm-container {
+    gap: 12px;
+  }
+
+  .adm-hero {
+    padding: 16px;
+    border-radius: 20px;
+    gap: 12px;
+  }
+
+  .adm-hero-title {
+    font-size: 17px;
+  }
+
+  .adm-hero-desc {
+    font-size: 12px;
+  }
+
+  .adm-nav-tabs {
+    width: 100%;
+    border-radius: 9999px;
+    padding: 4px;
+  }
+
+  .adm-tab-btn {
+    flex: 1;
+    justify-content: center;
+    min-height: 42px;
+    border-radius: 9999px;
+    font-size: 12.5px;
+    padding: 8px 10px;
+  }
+
+  .adm-stat-card {
+    border-radius: 20px;
+    padding: 16px;
+    box-shadow: var(--md-elevation-1);
+  }
+}
+
 .adm-btn-refresh {
   display: flex;
   align-items: center;

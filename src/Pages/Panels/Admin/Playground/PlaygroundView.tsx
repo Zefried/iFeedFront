@@ -9,7 +9,7 @@ export const PlaygroundView: React.FC = () => {
   const [showContextDrawer, setShowContextDrawer] = useState<boolean>(false);
 
   return (
-    <div style={{ marginTop: '20px' }}>
+    <div className="pg-view-wrap">
       <PlaygroundChat
         groundedContext={groundedContext}
         setGroundedContext={setGroundedContext}

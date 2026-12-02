@@ -1,13 +1,16 @@
 import { useState, useContext, useMemo } from "react";
 import { Sidebar } from "../Components/Sidebar";
 import { Navbar } from "../Components/Navbar";
+import { BottomNav } from "../Components/Material";
 import { getSidebarNavigation } from "../config/navigation";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import { AuthContext } from "../Context/AuthContextValue";
 import "../Components/Style/Dashboard.css";
 
 export const DashboardLayout = () => {
   const auth = useContext(AuthContext);
+  const location = useLocation();
+  const isFullScreenChat = location.pathname.startsWith("/dashboard/playground");
   // Auto-close sidebar on mobile/tablet viewports (< 1024px) for clean responsive experience
   const [sidebarOpen, setSidebarOpen] = useState(() => typeof window !== "undefined" && window.innerWidth >= 1024);
   const [dark, setDark] = useState(false);
@@ -22,7 +25,7 @@ export const DashboardLayout = () => {
 
   return (
     <div className={dark ? "dark" : ""}>
-      <div className="flex h-screen relative app">
+      <div className={`flex h-screen relative app ${isFullScreenChat ? "app-fullscreen-chat" : ""}`}>
         {/* Mobile Backdrop */}
         {sidebarOpen && (
           <div
@@ -54,6 +57,9 @@ export const DashboardLayout = () => {
           <div className="flex-1 overflow-y-auto overflow-x-hidden min-w-0 w-full main-div">
             <Outlet />
           </div>
+
+          {/* Mobile Material Design 3 Bottom Navigation */}
+          <BottomNav menu={menu} />
         </div>
       </div>
     </div>

@@ -10,7 +10,7 @@ export const DashboardHome = () => {
   // Role-based Panel Rendering: Admin sees dedicated AdminPanel
   if (user?.role === "admin") {
     return (
-      <div style={{ padding: "28px 24px", maxWidth: "1400px", margin: "0 auto" }}>
+      <div className="md-page-wrap" style={{ maxWidth: "1400px", margin: "0 auto" }}>
         <AdminPanel />
       </div>
     );
@@ -18,7 +18,7 @@ export const DashboardHome = () => {
 
   // Regular User Dashboard View
   return (
-    <div style={{ padding: "28px 24px", maxWidth: "1200px", margin: "0 auto" }}>
+    <div className="md-page-wrap" style={{ maxWidth: "1200px", margin: "0 auto" }}>
       <div className="mono-card" style={{ padding: "32px", borderRadius: "16px", marginBottom: "24px" }}>
         <h1 style={{ fontSize: "22px", fontWeight: "700", margin: "0 0 8px 0" }}>
           Welcome back{user?.name ? `, ${user.name}` : ""}
