@@ -23,6 +23,7 @@ import { useModalHistory } from "../hooks/useModalHistory";
 import { useWeeklyScreenTimeSnapshot } from "../hooks/useWeeklyScreenTime";
 import { usePwaInstall } from "../hooks/usePwaInstall";
 import { loadReadHistory } from "../hooks/useReadingHistory";
+import { UMMAH_DISMISS_STORAGE_KEY } from "../Templates/UmmahMessageCard";
 import "./MoreMenuModal.css";
 
 interface MoreMenuModalProps {
@@ -264,8 +265,13 @@ export const MoreMenuModal: React.FC<MoreMenuModalProps> = ({ open, onClose }) =
               type="button"
               className="mm-row"
               onClick={() => {
+                try {
+                  localStorage.removeItem(UMMAH_DISMISS_STORAGE_KEY);
+                } catch {
+                  // Ignore storage errors
+                }
                 onClose();
-                navigate("/ummah");
+                navigate("/ummah", { state: { showUmmahMessage: Date.now() } });
               }}
             >
               <span className="mm-row-icon"><Bell size={17} /></span>

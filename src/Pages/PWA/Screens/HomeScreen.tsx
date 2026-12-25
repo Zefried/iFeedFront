@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { Clock, RotateCcw, Undo2 } from "lucide-react";
 import api from "../../../api/axios";
 import { useCardSwipe } from "../hooks/useCardSwipe";
@@ -27,6 +27,7 @@ interface HomeScreenProps {
 
 export const HomeScreen = ({ category, excludeCategory }: HomeScreenProps) => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
   const [items, setItems] = useState<FeedItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -167,6 +168,14 @@ export const HomeScreen = ({ category, excludeCategory }: HomeScreenProps) => {
     }
     setIndex((cur) => (cur >= displayItems.length ? displayItems.length - 1 : cur));
   }, [displayItems.length]);
+
+  useEffect(() => {
+    const state = location.state as { showUmmahMessage?: number } | null;
+    if (isUmmah && state?.showUmmahMessage) {
+      setUmmahDismissed(false);
+      setIndex(0);
+    }
+  }, [isUmmah, location.state]);
 
   const handleDismissUmmah = () => {
     dismissUmmahMessage();
