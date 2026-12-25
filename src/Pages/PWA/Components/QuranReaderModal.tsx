@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import { createPortal } from "react-dom";
 import { BookOpen, Bookmark, Clock, Leaf, Share2, X } from "lucide-react";
+import { useModalHistory } from "../hooks/useModalHistory";
 import "./QuranReaderModal.css";
 
 const QURAN_READER_BG = "/images/quran-reader-bg.jpg";
@@ -72,6 +73,8 @@ export const QuranReaderModal: React.FC<QuranReaderModalProps> = ({
   onShare,
   onClose,
 }) => {
+  useModalHistory(true, onClose, "quran-reader");
+
   const parsed = useMemo(
     () => parseReflection(item.longSummary, item.quickSummary),
     [item.longSummary, item.quickSummary]

@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { ChevronLeft, Search, X } from "lucide-react";
 import { SURAHS, type SurahMeta } from "../utils/surahs";
+import { useModalHistory } from "../hooks/useModalHistory";
 import "./FindmoreModal.css";
 
 interface FindmoreModalProps {
@@ -17,6 +18,12 @@ export const FindmoreModal: React.FC<FindmoreModalProps> = ({
 }) => {
   const [query, setQuery] = useState("");
   const [selectedSurah, setSelectedSurah] = useState<SurahMeta | null>(null);
+
+  useModalHistory(open, () => {
+    setSelectedSurah(null);
+    setQuery("");
+    onClose();
+  }, "findmore");
 
   const filteredSurahs = useMemo(() => {
     const q = query.trim().toLowerCase();
