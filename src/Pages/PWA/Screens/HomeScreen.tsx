@@ -19,6 +19,48 @@ import { getItemBadgeRef, type FeedItem } from "../Templates/types";
 import "./HomeScreen.css";
 import "./HomeScreen.response.css";
 
+const LAST_QURAN_POS_KEY = "ifeed_last_quran_pos_v1";
+
+interface LastQuranPos {
+  chapter: number;
+  verse: number;
+  surah?: string;
+}
+
+function loadLastQuranPos(): LastQuranPos | null {
+  try {
+    const raw = localStorage.getItem(LAST_QURAN_POS_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<LastQuranPos>;
+    if (Number(parsed.chapter) > 0 && Number(parsed.verse) > 0) {
+      return {
+        chapter: Number(parsed.chapter),
+        verse: Number(parsed.verse),
+        surah: typeof parsed.surah === "string" ? parsed.surah : undefined,
+      };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function saveLastQuranPos(pos: LastQuranPos): void {
+  try {
+    localStorage.setItem(LAST_QURAN_POS_KEY, JSON.stringify(pos));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function clearLastQuranPos(): void {
+  try {
+    localStorage.removeItem(LAST_QURAN_POS_KEY);
+  } catch {
+    // Ignore
+  }
+}
+
 interface HomeScreenProps {
   category?: string;
   excludeCategories?: string[];
@@ -37,8 +79,12 @@ export const HomeScreen = ({ category, excludeCategories }: HomeScreenProps) => 
   const [showReadDeck, setShowReadDeck] = useState(false);
   const [ummahDismissed, setUmmahDismissed] = useState<boolean>(() => isUmmahMessageDismissed());
   const [activeReader, setActiveReader] = useState<FeedItem | null>(null);
+  const isQuranFeed = category?.trim().toLowerCase() === "quran";
   const isUmmah = category?.trim().toLowerCase() === "community";
   const isPulse = Boolean(excludeCategories?.length);
+  const [savedQuranPos, setSavedQuranPos] = useState<LastQuranPos | null>(() =>
+    loadLastQuranPos()
+  );
   const excludeKey = (excludeCategories || [])
     .map((c) => c.trim().toLowerCase())
     .filter(Boolean)
@@ -115,10 +161,27 @@ export const HomeScreen = ({ category, excludeCategories }: HomeScreenProps) => 
     };
   }, [category, excludeKey]);
 
-  const jumpChapter = Number(searchParams.get("chapter"));
-  const jumpVerse = Number(searchParams.get("verse"));
+  const urlChapter = Number(searchParams.get("chapter"));
+  const urlVerse = Number(searchParams.get("verse"));
+  const urlSurah = searchParams.get("surah") || undefined;
+
+  useEffect(() => {
+    if (!isQuranFeed || !urlChapter || !urlVerse) return;
+    const nextPos: LastQuranPos = {
+      chapter: urlChapter,
+      verse: urlVerse,
+      surah: urlSurah,
+    };
+    saveLastQuranPos(nextPos);
+    setSavedQuranPos(nextPos);
+  }, [isQuranFeed, urlChapter, urlVerse, urlSurah]);
+
+  const jumpChapter = urlChapter || (isQuranFeed ? savedQuranPos?.chapter || 0 : 0);
+  const jumpVerse = urlVerse || (isQuranFeed ? savedQuranPos?.verse || 0 : 0);
+  const hasExplicitJump = Boolean(urlChapter && urlVerse);
+
   const jumpStartIndex = useMemo(() => {
-    if (!jumpChapter || !jumpVerse || items.length === 0) return -1;
+    if (!isQuranFeed || !jumpChapter || !jumpVerse || items.length === 0) return -1;
     const targetRef = `${jumpChapter}:${jumpVerse}`;
     const exact = items.findIndex((it) => {
       if (it.metadata?.verse_ref?.trim() === targetRef) return true;
@@ -133,11 +196,13 @@ export const HomeScreen = ({ category, excludeCategories }: HomeScreenProps) => 
       const ay = Number(it.metadata?.ayah);
       return ch === jumpChapter && ay >= jumpVerse;
     });
-  }, [items, jumpChapter, jumpVerse]);
+  }, [isQuranFeed, items, jumpChapter, jumpVerse]);
 
   const displayItems = useMemo(() => {
     if (jumpStartIndex !== -1) {
-      return items.slice(jumpStartIndex);
+      return hasExplicitJump
+        ? items.slice(jumpStartIndex)
+        : items.slice(jumpStartIndex).filter((it) => !readIds.has(it.id) || it.id === activeReader?.id);
     }
     const unread = showReadDeck
       ? items
@@ -146,7 +211,7 @@ export const HomeScreen = ({ category, excludeCategories }: HomeScreenProps) => 
       return [UMMAH_PINNED_ITEM, ...unread];
     }
     return unread;
-  }, [isUmmah, ummahDismissed, items, readIds, showReadDeck, activeReader?.id, jumpStartIndex]);
+  }, [isUmmah, ummahDismissed, items, readIds, showReadDeck, activeReader?.id, jumpStartIndex, hasExplicitJump]);
 
   const openReader = (item: FeedItem) => {
     if (item.label === UMMAH_MESSAGE_LABEL) return;
@@ -201,6 +266,20 @@ export const HomeScreen = ({ category, excludeCategories }: HomeScreenProps) => 
   const handleIndexChange = (next: number) => {
     if (next > index && currentItem && currentItem.label !== UMMAH_MESSAGE_LABEL) {
       recordCardRead(currentItem, "swiped");
+    }
+    if (isQuranFeed) {
+      const target = displayItems[next];
+      const ch = Number(target?.metadata?.chapter);
+      const ay = Number(target?.metadata?.ayah);
+      if (ch > 0 && ay > 0) {
+        const nextPos: LastQuranPos = {
+          chapter: ch,
+          verse: ay,
+          surah: target?.metadata?.surah || target?.subCategory,
+        };
+        saveLastQuranPos(nextPos);
+        setSavedQuranPos(nextPos);
+      }
     }
     setIndex(next);
   };
@@ -278,6 +357,8 @@ export const HomeScreen = ({ category, excludeCategories }: HomeScreenProps) => 
               className="mf-restart-btn"
               onClick={() => {
                 clearReadHistory();
+                clearLastQuranPos();
+                setSavedQuranPos(null);
                 setReadIds(new Set());
                 setShowReadDeck(false);
                 setIndex(0);
