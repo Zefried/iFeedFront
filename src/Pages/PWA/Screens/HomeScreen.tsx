@@ -50,6 +50,8 @@ export const HomeScreen = () => {
   const [dragging, setDragging] = useState(false);
   const [exitDir, setExitDir] = useState<"left" | "right" | null>(null);
   const startXRef = useRef<number | null>(null);
+  const startTimeRef = useRef<number>(0);
+  const forwardDirRef = useRef<"left" | "right" | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -94,15 +96,31 @@ export const HomeScreen = () => {
 
   const visible = useMemo(() => items.slice(index, index + 3), [items, index]);
 
-  const advance = (dir: "left" | "right") => {
-    if (exitDir || index >= items.length) return;
+  const triggerSwipe = (dir: "left" | "right") => {
+    if (exitDir || items.length === 0) return;
+
+    // First swipe sets user's preferred forward direction; opposite goes backward
+    if (forwardDirRef.current === null) {
+      forwardDirRef.current = dir;
+    }
+    const isForward = dir === forwardDirRef.current;
+
+    if (!isForward && index <= 0) {
+      setDragX(0);
+      return;
+    }
+    if (isForward && index >= items.length) {
+      setDragX(0);
+      return;
+    }
+
     setExitDir(dir);
     setDragging(false);
     window.setTimeout(() => {
-      setIndex((i) => i + 1);
+      setIndex((i) => (isForward ? i + 1 : Math.max(0, i - 1)));
       setDragX(0);
       setExitDir(null);
-    }, 220);
+    }, 170);
   };
 
   const handleShare = (item: FeedItem) => {
@@ -184,7 +202,7 @@ export const HomeScreen = () => {
                 style={{
                   zIndex: 10 - stackPos,
                   transform: `translate3d(${tx}px, ${ty}px, 0) scale(${scale}) rotate(${rot}deg)`,
-                  transition: isTop && dragging ? "none" : "transform 0.24s ease, opacity 0.24s ease",
+                  transition: isTop && dragging ? "none" : "transform 0.17s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.17s ease",
                   opacity: isTop && exitDir ? 0 : stackPos === 0 ? 1 : 0.72,
                 }}
                 onPointerDown={
@@ -192,6 +210,7 @@ export const HomeScreen = () => {
                     ? (e: React.PointerEvent<HTMLDivElement>) => {
                         if ((e.target as HTMLElement).closest("button")) return;
                         startXRef.current = e.clientX;
+                        startTimeRef.current = performance.now();
                         setDragging(true);
                         e.currentTarget.setPointerCapture(e.pointerId);
                       }
@@ -211,8 +230,10 @@ export const HomeScreen = () => {
                         if (!dragging) return;
                         setDragging(false);
                         startXRef.current = null;
-                        if (Math.abs(dragX) > 85) {
-                          advance(dragX > 0 ? "right" : "left");
+                        const elapsed = performance.now() - startTimeRef.current;
+                        const isQuickFlick = Math.abs(dragX) >= 18 && elapsed < 220;
+                        if (Math.abs(dragX) >= 38 || isQuickFlick) {
+                          triggerSwipe(dragX > 0 ? "right" : "left");
                         } else {
                           setDragX(0);
                         }
