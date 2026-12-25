@@ -1,56 +1,101 @@
-import React, { useMemo, useRef, useState } from "react";
-import { ArrowUpRight, BookOpen, Bookmark, Eye, Hexagon, RotateCcw, Share2 } from "lucide-react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { useSearchParams } from "react-router-dom";
+import { ArrowUpRight, BookOpen, Bookmark, Eye, Hexagon, RotateCcw, Share2, X } from "lucide-react";
+import api from "../../../api/axios";
 import "./HomeScreen.css";
 import "./HomeScreen.response.css";
 
-interface FeedCardItem {
+const DEFAULT_QURAN_BG = "/images/quran-card-bg.jpg";
+
+interface FeedItem {
   id: string;
-  surah: string;
-  ref: string;
+  category: string;
+  subCategory: string;
+  label: string;
   title: string;
-  views: number;
-  bg: string;
+  quickSummary: string;
+  longSummary: string;
+  metadata?: {
+    surah?: string;
+    chapter?: number;
+    ayah?: number;
+    verse_ref?: string;
+    core_question?: { question?: string };
+  };
+  media?: {
+    images?: string[];
+  };
 }
 
-const SAMPLE_DECK: FeedCardItem[] = [
-  {
-    id: "1",
-    surah: "Al-Fatihah",
-    ref: "Al-Fatihah · 1:7",
-    title: "Choose the company that brings you closer to goodness.",
-    views: 81,
-    bg: "/images/quran-card-bg.jpg",
-  },
-  {
-    id: "2",
-    surah: "Al-Fatihah",
-    ref: "Al-Fatihah · 1:1",
-    title: "Begin with the One whose mercy never runs out.",
-    views: 94,
-    bg: "/images/quran-card-bg.jpg",
-  },
-  {
-    id: "3",
-    surah: "Al-Fatihah",
-    ref: "Al-Fatihah · 1:2",
-    title: "There is more to be grateful for than we realise.",
-    views: 67,
-    bg: "/images/quran-card-bg.jpg",
-  },
-];
+function getBadgeRef(item: FeedItem): { surah: string; ref: string } {
+  const surah = item.metadata?.surah?.trim() || item.subCategory || item.category;
+  const verseRef = item.metadata?.verse_ref?.trim();
+  if (verseRef) return { surah, ref: `${surah} · ${verseRef}` };
+  if (item.metadata?.chapter && item.metadata?.ayah) {
+    return { surah, ref: `${surah} · ${item.metadata.chapter}:${item.metadata.ayah}` };
+  }
+  return { surah, ref: item.label || surah };
+}
 
 export const HomeScreen = () => {
+  const [searchParams] = useSearchParams();
+  const [items, setItems] = useState<FeedItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [index, setIndex] = useState(0);
   const [savedIds, setSavedIds] = useState<Record<string, boolean>>({});
+  const [activeReader, setActiveReader] = useState<FeedItem | null>(null);
   const [dragX, setDragX] = useState(0);
   const [dragging, setDragging] = useState(false);
   const [exitDir, setExitDir] = useState<"left" | "right" | null>(null);
   const startXRef = useRef<number | null>(null);
 
-  const visible = useMemo(() => SAMPLE_DECK.slice(index, index + 3), [index]);
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setError("");
+
+    api
+      .get<{ success: boolean; data?: { items?: FeedItem[] } }>("/v1/feed")
+      .then(({ data }) => {
+        if (cancelled) return;
+        const list = Array.isArray(data?.data?.items) ? data.data.items : [];
+        setItems(list);
+      })
+      .catch(() => {
+        if (!cancelled) setError("Could not load feed right now.");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Jump to selected chapter/verse from FindMore modal
+  useEffect(() => {
+    if (items.length === 0) return;
+    const ch = Number(searchParams.get("chapter"));
+    const vs = Number(searchParams.get("verse"));
+    if (!ch || !vs) return;
+
+    const targetRef = `${ch}:${vs}`;
+    const foundIdx = items.findIndex((it) => {
+      if (it.metadata?.verse_ref?.trim() === targetRef) return true;
+      return Number(it.metadata?.chapter) === ch && Number(it.metadata?.ayah) === vs;
+    });
+    if (foundIdx !== -1) {
+      setIndex(foundIdx);
+    }
+  }, [searchParams, items]);
+
+  const visible = useMemo(() => items.slice(index, index + 3), [items, index]);
 
   const advance = (dir: "left" | "right") => {
-    if (exitDir || index >= SAMPLE_DECK.length) return;
+    if (exitDir || index >= items.length) return;
     setExitDir(dir);
     setDragging(false);
     window.setTimeout(() => {
@@ -60,19 +105,40 @@ export const HomeScreen = () => {
     }, 220);
   };
 
-  const handleShare = (item: FeedCardItem) => {
-    const text = `${item.title} (${item.ref})`;
+  const handleShare = (item: FeedItem) => {
+    const { ref } = getBadgeRef(item);
+    const text = `${item.title} (${ref})`;
     if (navigator.share) {
-      navigator.share({ title: item.ref, text }).catch(() => {});
+      navigator.share({ title: ref, text }).catch(() => {});
     } else {
       navigator.clipboard?.writeText(text).catch(() => {});
     }
   };
 
+  if (loading) {
+    return (
+      <section className="home-screen">
+        <div className="mf-deck-done">
+          <p className="mf-done-text">Loading cards...</p>
+        </div>
+      </section>
+    );
+  }
+
+  if (error || items.length === 0) {
+    return (
+      <section className="home-screen">
+        <div className="mf-deck-done">
+          <p className="mf-done-text">{error || "No cards published yet."}</p>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="home-screen">
       <div className="mf-deck-stage">
-        {index >= SAMPLE_DECK.length ? (
+        {index >= items.length ? (
           <div className="mf-deck-done">
             <p className="mf-done-text">You&apos;re all caught up for now.</p>
             <button type="button" className="mf-restart-btn" onClick={() => setIndex(0)}>
@@ -105,6 +171,11 @@ export const HomeScreen = () => {
                 : -5;
             const scale = stackPos === 0 ? 1 : 0.94;
             const isSaved = Boolean(savedIds[item.id]);
+            const { surah, ref } = getBadgeRef(item);
+            const isQuran = item.category.trim().toLowerCase() === "quran";
+            const bgUrl = isQuran
+              ? DEFAULT_QURAN_BG
+              : item.media?.images?.[0] || DEFAULT_QURAN_BG;
 
             return (
               <div
@@ -159,30 +230,38 @@ export const HomeScreen = () => {
                 }
               >
                 <article className="mf-card">
-                  <img src={item.bg} alt="" className="mf-card-bg" />
+                  <img src={bgUrl} alt="" className="mf-card-bg" />
                   <div className="mf-card-scrim" />
 
                   <div className="mf-card-top">
                     <span className="mf-surah-pill">
                       <Hexagon size={13} strokeWidth={2.2} className="mf-gold-icon" />
-                      <span>{item.surah}</span>
+                      <span>{surah}</span>
                     </span>
                   </div>
 
                   <div className="mf-card-body">
                     <span className="mf-ref-pill">
                       <BookOpen size={13} className="mf-gold-icon" />
-                      <span>{item.ref}</span>
+                      <span>{ref}</span>
                     </span>
 
-                    <h2 className="mf-card-title">{item.title}</h2>
+                    <h2
+                      className="mf-card-title"
+                      onPointerDown={(e) => e.stopPropagation()}
+                      onClick={() => setActiveReader(item)}
+                    >
+                      {item.title}
+                    </h2>
                     <span className="mf-accent-bar" />
                   </div>
 
                   <div className="mf-card-footer">
                     <span className="mf-views-pill">
                       <Eye size={14} />
-                      <span>{item.views} views</span>
+                      <span>
+                        {index + 1}/{items.length}
+                      </span>
                     </span>
 
                     <div className="mf-actions">
@@ -209,8 +288,8 @@ export const HomeScreen = () => {
                       <button
                         type="button"
                         className="mf-open-btn"
-                        aria-label="Open card"
-                        onClick={() => advance("right")}
+                        aria-label="Read full card"
+                        onClick={() => setActiveReader(item)}
                       >
                         <ArrowUpRight size={22} strokeWidth={2.2} />
                       </button>
@@ -222,6 +301,38 @@ export const HomeScreen = () => {
           })
         )}
       </div>
+
+      {activeReader &&
+        createPortal(
+          <div className="mf-reader-backdrop" onClick={() => setActiveReader(null)}>
+            <div className="mf-reader-sheet" onClick={(e) => e.stopPropagation()}>
+              <div className="mf-reader-head">
+                <span className="mf-reader-kicker">{getBadgeRef(activeReader).ref}</span>
+                <button
+                  type="button"
+                  className="mf-reader-close"
+                  aria-label="Close reader"
+                  onClick={() => setActiveReader(null)}
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              <div className="mf-reader-body">
+                <h1 className="mf-reader-title">{activeReader.title}</h1>
+                {(activeReader.longSummary || activeReader.quickSummary)
+                  .split(/\n{2,}/)
+                  .filter(Boolean)
+                  .map((p, idx) => (
+                    <p key={idx} className="mf-reader-para">
+                      {p}
+                    </p>
+                  ))}
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
     </section>
   );
 };
