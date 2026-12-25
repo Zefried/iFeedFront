@@ -38,6 +38,7 @@ export const MoreMenuModal: React.FC<MoreMenuModalProps> = ({ open, onClose }) =
   const [isDark, setIsDark] = useState(() => document.documentElement.classList.contains("dark"));
   const [showIosGuide, setShowIosGuide] = useState(false);
   const [totalUsers, setTotalUsers] = useState<number | null>(null);
+  const [totalPwaInstalled, setTotalPwaInstalled] = useState<number | null>(null);
 
   useModalHistory(open, onClose, "more-menu");
   const { days, totalMinutes } = useWeeklyScreenTimeSnapshot(open);
@@ -51,10 +52,11 @@ export const MoreMenuModal: React.FC<MoreMenuModalProps> = ({ open, onClose }) =
     if (!open || !isAdmin) return;
     let cancelled = false;
     api
-      .get<{ success: boolean; data?: { totalUsers?: number } }>("/v1/system/admin-stats")
+      .get<{ success: boolean; data?: { totalUsers?: number; totalPwaInstalled?: number } }>("/v1/system/admin-stats")
       .then(({ data }) => {
-        if (!cancelled && typeof data?.data?.totalUsers === "number") {
-          setTotalUsers(data.data.totalUsers);
+        if (!cancelled && data?.data) {
+          if (typeof data.data.totalUsers === "number") setTotalUsers(data.data.totalUsers);
+          if (typeof data.data.totalPwaInstalled === "number") setTotalPwaInstalled(data.data.totalPwaInstalled);
         }
       })
       .catch(() => {});
@@ -148,12 +150,18 @@ export const MoreMenuModal: React.FC<MoreMenuModalProps> = ({ open, onClose }) =
                 </span>
                 <div>
                   <span className="mm-admin-label">Admin Analytics</span>
-                  <span className="mm-admin-sub">Registered users</span>
+                  <span className="mm-admin-sub">Users &amp; PWA installs</span>
                 </div>
               </div>
-              <div className="mm-admin-count">
-                <Users size={14} />
-                <span>{totalUsers !== null ? totalUsers : "—"}</span>
+              <div className="mm-admin-stats">
+                <span className="mm-admin-count" title="Total Users">
+                  <Users size={13} />
+                  <span>{totalUsers !== null ? totalUsers : "—"}</span>
+                </span>
+                <span className="mm-admin-count is-pwa" title="PWA Installed">
+                  <Download size={13} />
+                  <span>{totalPwaInstalled !== null ? totalPwaInstalled : "—"}</span>
+                </span>
               </div>
             </section>
           )}

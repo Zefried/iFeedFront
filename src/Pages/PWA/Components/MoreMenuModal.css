@@ -228,16 +228,26 @@
   color: #6d28d9;
 }
 
-.mm-admin-count {
+.mm-admin-stats {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 12px;
+}
+
+.mm-admin-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
   border-radius: 999px;
   background: #ffffff;
   color: #4c1d95;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 800;
+}
+
+.mm-admin-count.is-pwa {
+  color: #059669;
 }
 
 /* Rows */
