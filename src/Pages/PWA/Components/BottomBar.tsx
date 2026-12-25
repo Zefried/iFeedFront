@@ -2,10 +2,12 @@ import { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { BookOpen, Bookmark, Home, LayoutGrid, Sprout } from "lucide-react";
 import { FindmoreModal } from "./FindmoreModal";
+import { MoreMenuModal } from "./MoreMenuModal";
 import "./BottomBar.css";
 
 export const BottomBar = () => {
   const [finderOpen, setFinderOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const navigate = useNavigate();
 
   return (
@@ -46,13 +48,14 @@ export const BottomBar = () => {
           <span className="pwa-nav-label">Saved</span>
         </NavLink>
 
-        <NavLink
-          to="/profile"
-          className={({ isActive }) => `pwa-nav-item ${isActive ? "is-active" : ""}`}
+        <button
+          type="button"
+          className={`pwa-nav-item ${moreOpen ? "is-active" : ""}`}
+          onClick={() => setMoreOpen(true)}
         >
           <LayoutGrid size={20} strokeWidth={2} />
           <span className="pwa-nav-label">More</span>
-        </NavLink>
+        </button>
       </nav>
 
       <FindmoreModal
@@ -62,6 +65,8 @@ export const BottomBar = () => {
           navigate(`/home?chapter=${chapter}&verse=${verse}&surah=${encodeURIComponent(surah)}`);
         }}
       />
+
+      <MoreMenuModal open={moreOpen} onClose={() => setMoreOpen(false)} />
     </>
   );
 };

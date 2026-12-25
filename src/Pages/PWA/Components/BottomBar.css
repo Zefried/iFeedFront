@@ -20,6 +20,10 @@
 .pwa-nav-item {
   position: relative;
   height: 100%;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;

@@ -31,3 +31,63 @@
   justify-content: flex-start;
   overflow-x: hidden;
 }
+
+/* Dark Mode Shell */
+html.dark .pwa-shell {
+  background: #090b10;
+  color: #f1f5f9;
+}
+
+html.dark .pwa-topbar {
+  background: rgba(9, 11, 16, 0.92);
+}
+
+html.dark .pwa-brand,
+html.dark .pwa-tb-btn {
+  color: #f8fafc;
+}
+
+html.dark .pwa-brand-slashes span {
+  background: #f8fafc;
+}
+
+html.dark .pwa-tb-avatar {
+  background: #161922;
+  color: #f8fafc;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+html.dark .pwa-bottombar {
+  background: rgba(18, 20, 28, 0.96);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+html.dark .pwa-nav-item {
+  color: #9ca3af;
+}
+
+html.dark .pwa-nav-item.is-active {
+  color: #ffffff;
+}
+
+html.dark .pwa-nav-item.is-active::after {
+  background: #a855f7;
+}
+
+html.dark .pwa-nav-center {
+  background: rgba(168, 85, 247, 0.16);
+  color: #e9d5ff;
+}
+
+html.dark .pwa-nav-center-icon {
+  background: #7c3aed;
+}
+
+html.dark .mf-deck-done {
+  background: #141720;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+html.dark .mf-done-text {
+  color: #e2e8f0;
+}

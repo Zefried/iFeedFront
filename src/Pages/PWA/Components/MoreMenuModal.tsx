@@ -1,0 +1,237 @@
+import React, { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { useNavigate } from "react-router-dom";
+import {
+  CheckCircle2,
+  ChevronRight,
+  Download,
+  LogOut,
+  Moon,
+  Shield,
+  Sun,
+  User,
+  Users,
+  X,
+} from "lucide-react";
+import api from "../../../api/axios";
+import { useModalHistory } from "../hooks/useModalHistory";
+import { useWeeklyScreenTimeSnapshot } from "../hooks/useWeeklyScreenTime";
+import { usePwaInstall } from "../hooks/usePwaInstall";
+import "./MoreMenuModal.css";
+
+interface MoreMenuModalProps {
+  open: boolean;
+  onClose: () => void;
+}
+
+function getStoredUser(): { name?: string; phone?: string; role?: string } | null {
+  try {
+    const raw = localStorage.getItem("user");
+    return raw ? (JSON.parse(raw) as { name?: string; phone?: string; role?: string }) : null;
+  } catch {
+    return null;
+  }
+}
+
+export const MoreMenuModal: React.FC<MoreMenuModalProps> = ({ open, onClose }) => {
+  const navigate = useNavigate();
+  const [isDark, setIsDark] = useState(() => document.documentElement.classList.contains("dark"));
+  const [showIosGuide, setShowIosGuide] = useState(false);
+  const [totalUsers, setTotalUsers] = useState<number | null>(null);
+
+  useModalHistory(open, onClose, "more-menu");
+  const { days, totalMinutes } = useWeeklyScreenTimeSnapshot(open);
+  const { isInstalled, isIOS, canPrompt, promptInstall } = usePwaInstall();
+
+  const storedUser = getStoredUser();
+  const isAdmin = storedUser?.role === "admin";
+  const displayPhone = localStorage.getItem("pwa_user_phone") || storedUser?.phone || "";
+
+  useEffect(() => {
+    if (!open || !isAdmin) return;
+    let cancelled = false;
+    api
+      .get<{ success: boolean; data?: { totalUsers?: number } }>("/v1/system/admin-stats")
+      .then(({ data }) => {
+        if (!cancelled && typeof data?.data?.totalUsers === "number") {
+          setTotalUsers(data.data.totalUsers);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [open, isAdmin]);
+
+  if (!open) return null;
+
+  const maxSec = Math.max(60, ...days.map((d) => d.seconds));
+
+  const toggleDarkMode = () => {
+    const next = !isDark;
+    setIsDark(next);
+    document.documentElement.classList.toggle("dark", next);
+    localStorage.setItem("ifeed_theme", next ? "dark" : "light");
+  };
+
+  const handleInstallClick = async () => {
+    if (isInstalled) return;
+    if (isIOS) {
+      setShowIosGuide((v) => !v);
+      return;
+    }
+    if (canPrompt) {
+      await promptInstall();
+    } else {
+      setShowIosGuide((v) => !v);
+    }
+  };
+
+  const handleSignOut = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    localStorage.removeItem("pwa_user_phone");
+    localStorage.removeItem("pwa_user_profile");
+    localStorage.removeItem("pwa_user_location");
+    onClose();
+    navigate("/phone", { replace: true });
+  };
+
+  return createPortal(
+    <div className="mm-backdrop" onClick={onClose}>
+      <div className="mm-sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
+        <div className="mm-handle" aria-hidden="true" />
+
+        <div className="mm-header">
+          <div>
+            <h2 className="mm-title">Menu</h2>
+            {displayPhone && <span className="mm-subtitle">{displayPhone}</span>}
+          </div>
+          <button type="button" className="mm-close-btn" aria-label="Close menu" onClick={onClose}>
+            <X size={18} />
+          </button>
+        </div>
+
+        <div className="mm-scroll">
+          {/* Instagram-style Black & Purple Weekly Analytics */}
+          <section className="mm-analytics-card">
+            <div className="mm-analytics-head">
+              <div>
+                <span className="mm-analytics-kicker">YOUR WEEK</span>
+                <div className="mm-analytics-total">{totalMinutes} min</div>
+              </div>
+              <span className="mm-analytics-pill">Time spent</span>
+            </div>
+
+            <div className="mm-bars">
+              {days.map((d) => {
+                const heightPct = d.seconds > 0 ? Math.max(14, Math.round((d.seconds / maxSec) * 100)) : 8;
+                return (
+                  <div key={d.key} className={`mm-bar-col ${d.isToday ? "is-today" : ""}`}>
+                    <span className="mm-bar-val">{d.minutes > 0 ? `${d.minutes}m` : ""}</span>
+                    <div className="mm-bar-track">
+                      <div className="mm-bar-fill" style={{ height: `${heightPct}%` }} />
+                    </div>
+                    <span className="mm-bar-label">{d.label}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* Admin Analytics (only for admin role) */}
+          {isAdmin && (
+            <section className="mm-admin-card">
+              <div className="mm-admin-left">
+                <span className="mm-admin-icon">
+                  <Shield size={16} />
+                </span>
+                <div>
+                  <span className="mm-admin-label">Admin Analytics</span>
+                  <span className="mm-admin-sub">Registered users</span>
+                </div>
+              </div>
+              <div className="mm-admin-count">
+                <Users size={14} />
+                <span>{totalUsers !== null ? totalUsers : "—"}</span>
+              </div>
+            </section>
+          )}
+
+          {/* Menu Rows */}
+          <div className="mm-list">
+            <button
+              type="button"
+              className="mm-row"
+              onClick={() => {
+                onClose();
+                navigate("/profile");
+              }}
+            >
+              <span className="mm-row-icon"><User size={17} /></span>
+              <span className="mm-row-text">Profile</span>
+              <ChevronRight size={17} className="mm-row-arrow" />
+            </button>
+
+            <button type="button" className="mm-row" onClick={toggleDarkMode}>
+              <span className="mm-row-icon">
+                {isDark ? <Sun size={17} /> : <Moon size={17} />}
+              </span>
+              <span className="mm-row-text">Dark Mode</span>
+              <span className={`mm-toggle ${isDark ? "is-on" : ""}`} aria-hidden="true">
+                <span className="mm-toggle-knob" />
+              </span>
+            </button>
+
+            <button
+              type="button"
+              className="mm-row"
+              onClick={() => void handleInstallClick()}
+            >
+              <span className={`mm-row-icon ${isInstalled ? "is-installed" : ""}`}>
+                {isInstalled ? <CheckCircle2 size={17} /> : <Download size={17} />}
+              </span>
+              <div className="mm-row-col">
+                <span className="mm-row-text">
+                  {isInstalled ? "App Installed" : "Install as App"}
+                </span>
+                {!isInstalled && (
+                  <span className="mm-row-hint">Less than 1 MB · fast &amp; lightweight</span>
+                )}
+              </div>
+              {isInstalled ? (
+                <span className="mm-installed-pill">Installed</span>
+              ) : (
+                <ChevronRight size={17} className="mm-row-arrow" />
+              )}
+            </button>
+
+            {showIosGuide && !isInstalled && (
+              <div className="mm-ios-guide">
+                {isIOS ? (
+                  <>
+                    <strong>Install on iPhone / iPad:</strong> Tap the <b>Share</b> button in
+                    Safari, then select <b>Add to Home Screen</b>.
+                  </>
+                ) : (
+                  <>
+                    <strong>Install on Android / Desktop:</strong> Open browser menu (<b>⋮</b>) and
+                    tap <b>Install app</b> or <b>Add to Home Screen</b>.
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <button type="button" className="mm-signout-btn" onClick={handleSignOut}>
+          <LogOut size={16} />
+          <span>Sign out</span>
+        </button>
+      </div>
+    </div>,
+    document.body
+  );
+};
+
+export default MoreMenuModal;

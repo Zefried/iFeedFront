@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Bell, RefreshCw, Search, User } from "lucide-react";
+import { Bell, RefreshCw, User } from "lucide-react";
 import "./TopBar.css";
 
 interface TopBarProps {
@@ -26,10 +26,6 @@ export const TopBar = ({ onRefresh }: TopBarProps) => {
         >
           <RefreshCw size={19} strokeWidth={1.9} />
         </button>
-
-        <Link to="/explore" className="pwa-tb-btn" aria-label="Search">
-          <Search size={19} strokeWidth={1.9} />
-        </Link>
 
         <button type="button" className="pwa-tb-btn pwa-tb-bell" aria-label="Notifications">
           <Bell size={19} strokeWidth={1.9} />
