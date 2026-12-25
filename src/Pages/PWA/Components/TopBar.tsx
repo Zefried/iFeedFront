@@ -9,7 +9,7 @@ interface TopBarProps {
 export const TopBar = ({ onRefresh }: TopBarProps) => {
   return (
     <header className="pwa-topbar">
-      <Link to="/app/home" className="pwa-brand" aria-label="iFeed Home">
+      <Link to="/home" className="pwa-brand" aria-label="iFeed Home">
         <span className="pwa-brand-slashes" aria-hidden="true">
           <span />
           <span />
@@ -27,7 +27,7 @@ export const TopBar = ({ onRefresh }: TopBarProps) => {
           <RefreshCw size={19} strokeWidth={1.9} />
         </button>
 
-        <Link to="/app/explore" className="pwa-tb-btn" aria-label="Search">
+        <Link to="/explore" className="pwa-tb-btn" aria-label="Search">
           <Search size={19} strokeWidth={1.9} />
         </Link>
 
@@ -36,7 +36,7 @@ export const TopBar = ({ onRefresh }: TopBarProps) => {
           <span className="pwa-tb-dot" aria-hidden="true" />
         </button>
 
-        <Link to="/app/profile" className="pwa-tb-avatar" aria-label="Profile">
+        <Link to="/profile" className="pwa-tb-avatar" aria-label="Profile">
           <User size={19} strokeWidth={1.9} />
         </Link>
       </div>

@@ -85,6 +85,11 @@ export const RouteErrorBoundary = () => {
 
 const RootLayout = () => <Outlet />;
 
+const ConsumerRootRedirect = () => {
+  const hasPhone = Boolean(localStorage.getItem("pwa_user_phone"));
+  return <Navigate to={hasPhone ? "/home" : "/phone"} replace />;
+};
+
 const dynamicRoutes = getFlattenedRoutes();
 
 const router = createBrowserRouter([
@@ -92,13 +97,51 @@ const router = createBrowserRouter([
     element: <RootLayout />,
     errorElement: <RouteErrorBoundary />,
     children: [
-      // Root redirect
+      // Root opens iFeed consumer PWA (never admin /login)
       {
         path: "/",
-        element: <Navigate to="/dashboard" replace />,
+        element: <ConsumerRootRedirect />,
       },
 
-      // Auth Routes
+      // Consumer iFeed PWA Routes (clean root paths)
+      {
+        path: "/phone",
+        element: <PhoneScreen />,
+      },
+      {
+        element: <PWALayout />,
+        errorElement: <RouteErrorBoundary />,
+        children: [
+          {
+            path: "/home",
+            element: <HomeScreen />,
+          },
+          {
+            path: "/goodness",
+            element: <ExploreScreen />,
+          },
+          {
+            path: "/explore",
+            element: <ExploreScreen />,
+          },
+          {
+            path: "/saved",
+            element: <SavedScreen />,
+          },
+          {
+            path: "/profile",
+            element: <ProfileScreen />,
+          },
+        ],
+      },
+
+      // Legacy /app/* redirect -> clean root URLs
+      {
+        path: "/app/*",
+        element: <Navigate to="/home" replace />,
+      },
+
+      // Admin Auth Routes
       {
         path: "/login",
         element: <Login />,
@@ -106,47 +149,6 @@ const router = createBrowserRouter([
       {
         path: "/unauthorized",
         element: <Unauthorized />,
-      },
-
-      // Consumer PWA Routes (pure CSS MVP)
-      {
-        path: "/app/phone",
-        element: <PhoneScreen />,
-      },
-      {
-        path: "/app",
-        element: <PWALayout />,
-        errorElement: <RouteErrorBoundary />,
-        children: [
-          {
-            index: true,
-            element: <Navigate to="/app/phone" replace />,
-          },
-          {
-            path: "home",
-            element: <HomeScreen />,
-          },
-          {
-            path: "goodness",
-            element: <ExploreScreen />,
-          },
-          {
-            path: "explore",
-            element: <ExploreScreen />,
-          },
-          {
-            path: "saved",
-            element: <SavedScreen />,
-          },
-          {
-            path: "profile",
-            element: <ProfileScreen />,
-          },
-          {
-            path: "*",
-            element: <Navigate to="/app/home" replace />,
-          },
-        ],
       },
 
       // Protected Dashboard
@@ -186,10 +188,10 @@ const router = createBrowserRouter([
         ],
       },
 
-      // Wildcard fallback
+      // Wildcard fallback -> iFeed root (never admin dashboard)
       {
         path: "*",
-        element: <Navigate to="/dashboard" replace />,
+        element: <Navigate to="/" replace />,
       },
     ],
   },

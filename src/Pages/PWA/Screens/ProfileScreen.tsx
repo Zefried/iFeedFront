@@ -92,7 +92,7 @@ export const ProfileScreen = () => {
     localStorage.removeItem(PHONE_KEY);
     localStorage.removeItem(PROFILE_KEY);
     clearLocation();
-    navigate("/app/phone", { replace: true });
+    navigate("/phone", { replace: true });
   };
 
   return (

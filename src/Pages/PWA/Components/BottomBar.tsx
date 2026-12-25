@@ -12,7 +12,7 @@ export const BottomBar = () => {
     <>
       <nav className="pwa-bottombar" aria-label="Primary navigation">
         <NavLink
-          to="/app/home"
+          to="/home"
           className={({ isActive }) => `pwa-nav-item ${isActive ? "is-active" : ""}`}
         >
           <Home size={20} strokeWidth={2.1} />
@@ -20,7 +20,7 @@ export const BottomBar = () => {
         </NavLink>
 
         <NavLink
-          to="/app/goodness"
+          to="/goodness"
           className={({ isActive }) => `pwa-nav-item ${isActive ? "is-active" : ""}`}
         >
           <Sprout size={20} strokeWidth={2} />
@@ -39,7 +39,7 @@ export const BottomBar = () => {
         </button>
 
         <NavLink
-          to="/app/saved"
+          to="/saved"
           className={({ isActive }) => `pwa-nav-item ${isActive ? "is-active" : ""}`}
         >
           <Bookmark size={20} strokeWidth={2} />
@@ -47,7 +47,7 @@ export const BottomBar = () => {
         </NavLink>
 
         <NavLink
-          to="/app/profile"
+          to="/profile"
           className={({ isActive }) => `pwa-nav-item ${isActive ? "is-active" : ""}`}
         >
           <LayoutGrid size={20} strokeWidth={2} />
@@ -59,7 +59,7 @@ export const BottomBar = () => {
         open={finderOpen}
         onClose={() => setFinderOpen(false)}
         onSelectVerse={({ chapter, surah, verse }) => {
-          navigate(`/app/home?chapter=${chapter}&verse=${verse}&surah=${encodeURIComponent(surah)}`);
+          navigate(`/home?chapter=${chapter}&verse=${verse}&surah=${encodeURIComponent(surah)}`);
         }}
       />
     </>

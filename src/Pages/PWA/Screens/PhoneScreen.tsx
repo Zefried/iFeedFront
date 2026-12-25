@@ -36,7 +36,7 @@ export const PhoneScreen = () => {
     setError("");
     const fullNumber = dialCode ? `${dialCode}${digits}` : digits;
     localStorage.setItem(PHONE_KEY, fullNumber);
-    navigate("/app/home", { replace: true });
+    navigate("/home", { replace: true });
   };
 
   const locationLabel = location
