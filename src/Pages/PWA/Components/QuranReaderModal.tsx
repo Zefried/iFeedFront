@@ -1,7 +1,8 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { BookOpen, Bookmark, Clock, Leaf, Share2, X } from "lucide-react";
+import { BookOpen, Bookmark, Clock, Download, Leaf, Share2, X } from "lucide-react";
 import { useModalHistory } from "../hooks/useModalHistory";
+import { usePwaInstall } from "../hooks/usePwaInstall";
 import "./QuranReaderModal.css";
 
 const QURAN_READER_BG = "/images/quran-reader-bg.jpg";
@@ -74,6 +75,16 @@ export const QuranReaderModal: React.FC<QuranReaderModalProps> = ({
   onClose,
 }) => {
   useModalHistory(true, onClose, "quran-reader");
+  const { isInstalled, isIOS, canPrompt, promptInstall } = usePwaInstall();
+  const [showInstallHint, setShowInstallHint] = useState(false);
+
+  const handleInstall = async () => {
+    if (isIOS || !canPrompt) {
+      setShowInstallHint((v) => !v);
+      return;
+    }
+    await promptInstall();
+  };
 
   const parsed = useMemo(
     () => parseReflection(item.longSummary, item.quickSummary),
@@ -198,6 +209,25 @@ export const QuranReaderModal: React.FC<QuranReaderModalProps> = ({
               <span>{readMins} min read</span>
             </span>
           </footer>
+
+          {!isInstalled && (
+            <div className="qr-install-wrap">
+              <button type="button" className="qr-install-bar" onClick={() => void handleInstall()}>
+                <Download size={15} />
+                <span className="qr-install-text">
+                  <strong>Install iFeed App</strong> · Less than 1 MB
+                </span>
+                <span className="qr-install-cta">Install</span>
+              </button>
+              {showInstallHint && (
+                <p className="qr-install-hint">
+                  {isIOS
+                    ? "In Safari, tap Share (↑) → Add to Home Screen."
+                    : "Open browser menu (⋮) → Install app / Add to Home Screen."}
+                </p>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>,

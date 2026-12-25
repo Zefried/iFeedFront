@@ -269,6 +269,68 @@
   font-weight: 600;
 }
 
+/* Fixed Install as App Bar (hidden once PWA is installed) */
+.qr-install-wrap {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.qr-install-bar {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px 0 14px;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(110deg, #0b0b14 0%, #4c1d95 55%, #be123c 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(76, 29, 149, 0.34);
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.qr-install-bar:hover {
+  transform: translateY(-1px);
+  opacity: 0.96;
+}
+
+.qr-install-text {
+  flex: 1;
+  text-align: left;
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.9);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.qr-install-text strong {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.qr-install-cta {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  backdrop-filter: blur(6px);
+}
+
+.qr-install-hint {
+  margin: 0;
+  font-size: 11.5px;
+  text-align: center;
+  color: #4c1d95;
+  font-weight: 500;
+}
+
 @media (min-width: 641px) {
   .qr-backdrop {
     align-items: center;
