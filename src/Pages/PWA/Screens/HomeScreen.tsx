@@ -4,6 +4,7 @@ import { Clock, RotateCcw, Undo2 } from "lucide-react";
 import api from "../../../api/axios";
 import { useCardSwipe } from "../hooks/useCardSwipe";
 import {
+  clearReadHistory,
   getReadHistoryIds,
   recordCardRead,
   removeHistoryItem,
@@ -309,7 +310,10 @@ export const HomeScreen = ({ category, excludeCategory }: HomeScreenProps) => {
               type="button"
               className="mf-restart-btn"
               onClick={() => {
-                setShowReadDeck(true);
+                clearReadHistory();
+                setReadIds(new Set());
+                setUndoStack([]);
+                setShowReadDeck(false);
                 setIndex(0);
               }}
             >
