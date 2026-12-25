@@ -48,7 +48,10 @@ export const HomeScreen = () => {
   const [activeReader, setActiveReader] = useState<FeedItem | null>(null);
   const [exitDir, setExitDir] = useState<"left" | "right" | null>(null);
   const startXRef = useRef<number | null>(null);
+  const startYRef = useRef<number | null>(null);
+  const startRelYRef = useRef<number>(1);
   const dragXRef = useRef<number>(0);
+  const dragYRef = useRef<number>(0);
   const draggingRef = useRef<boolean>(false);
   const startTimeRef = useRef<number>(0);
   const forwardDirRef = useRef<"left" | "right" | null>(null);
@@ -224,8 +227,12 @@ export const HomeScreen = () => {
                   isTop
                     ? (e: React.PointerEvent<HTMLDivElement>) => {
                         if ((e.target as HTMLElement).closest("button")) return;
+                        const rect = e.currentTarget.getBoundingClientRect();
                         startXRef.current = e.clientX;
+                        startYRef.current = e.clientY;
+                        startRelYRef.current = rect.height > 0 ? (e.clientY - rect.top) / rect.height : 1;
                         dragXRef.current = 0;
+                        dragYRef.current = 0;
                         startTimeRef.current = performance.now();
                         draggingRef.current = true;
                         if (topCardRef.current) {
@@ -240,7 +247,9 @@ export const HomeScreen = () => {
                     ? (e) => {
                         if (!draggingRef.current || startXRef.current === null) return;
                         const dx = e.clientX - startXRef.current;
+                        const dy = startYRef.current !== null ? e.clientY - startYRef.current : 0;
                         dragXRef.current = dx;
+                        dragYRef.current = dy;
                         if (rafRef.current) cancelAnimationFrame(rafRef.current);
                         rafRef.current = requestAnimationFrame(() => {
                           const el = topCardRef.current;
@@ -259,17 +268,28 @@ export const HomeScreen = () => {
                         if (!draggingRef.current) return;
                         draggingRef.current = false;
                         startXRef.current = null;
+                        startYRef.current = null;
                         if (rafRef.current) {
                           cancelAnimationFrame(rafRef.current);
                           rafRef.current = null;
                         }
                         const dx = dragXRef.current;
+                        const dy = dragYRef.current;
                         const elapsed = performance.now() - startTimeRef.current;
+                        const isTap = Math.abs(dx) < 10 && Math.abs(dy) < 10 && elapsed < 300;
+                        if (isTap && startRelYRef.current <= 0.45) {
+                          dragXRef.current = 0;
+                          dragYRef.current = 0;
+                          resetTopTransform(true);
+                          setActiveReader(item);
+                          return;
+                        }
                         const isQuickFlick = Math.abs(dx) >= 18 && elapsed < 220;
                         if (Math.abs(dx) >= 38 || isQuickFlick) {
                           triggerSwipe(dx > 0 ? "right" : "left");
                         } else {
                           dragXRef.current = 0;
+                          dragYRef.current = 0;
                           resetTopTransform(true);
                         }
                       }
