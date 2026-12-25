@@ -144,10 +144,17 @@ export const HomeScreen = ({ category }: HomeScreenProps) => {
         next.add(finishedId);
         return next;
       });
-      setIndex((cur) => Math.max(0, Math.min(cur, Math.max(0, displayItems.length - 2))));
     }
     setActiveReader(null);
   };
+
+  useEffect(() => {
+    if (displayItems.length === 0) {
+      setIndex(0);
+      return;
+    }
+    setIndex((cur) => (cur >= displayItems.length ? displayItems.length - 1 : cur));
+  }, [displayItems.length]);
 
   const handleDismissUmmah = () => {
     dismissUmmahMessage();

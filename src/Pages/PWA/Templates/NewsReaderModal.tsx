@@ -92,6 +92,8 @@ export const NewsReaderModal: React.FC<ReaderViewProps> = ({
               src={heroImg}
               alt={item.title}
               referrerPolicy="no-referrer"
+              loading="lazy"
+              decoding="async"
               className="nr-hero-img"
             />
           )}

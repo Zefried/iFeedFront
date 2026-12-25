@@ -1,19 +1,42 @@
 import { createBrowserRouter, Navigate, useRouteError, Outlet } from "react-router-dom";
-import { Suspense } from "react";
+import { lazy, Suspense } from "react";
 import { AlertCircle, RefreshCw, ArrowLeft } from "lucide-react";
-import { DashboardLayout } from "../Layouts/DashboardLayout";
-import { Login } from "../Pages/Auth/Login";
 import { ProtectedRoute } from "./ProtectedRoutes";
-import { Unauthorized } from "../Pages/Auth/Unauthorized";
-import { DashboardHome } from "../Pages/Dashboard/DashboardHome";
 import { PWALayout } from "../Pages/PWA/PWALayout";
 import { PhoneScreen } from "../Pages/PWA/Screens/PhoneScreen";
 import { HomeScreen } from "../Pages/PWA/Screens/HomeScreen";
-import { ExploreScreen } from "../Pages/PWA/Screens/ExploreScreen";
-import { SavedScreen } from "../Pages/PWA/Screens/SavedScreen";
-import { HistoryScreen } from "../Pages/PWA/Screens/HistoryScreen";
-import { ProfileScreen } from "../Pages/PWA/Screens/ProfileScreen";
 import { getFlattenedRoutes } from "../config/navigation";
+
+const DashboardLayout = lazy(() =>
+  import("../Layouts/DashboardLayout").then((m) => ({ default: m.DashboardLayout }))
+);
+const DashboardHome = lazy(() =>
+  import("../Pages/Dashboard/DashboardHome").then((m) => ({ default: m.DashboardHome }))
+);
+const Login = lazy(() =>
+  import("../Pages/Auth/Login").then((m) => ({ default: m.Login }))
+);
+const Unauthorized = lazy(() =>
+  import("../Pages/Auth/Unauthorized").then((m) => ({ default: m.Unauthorized }))
+);
+const ExploreScreen = lazy(() =>
+  import("../Pages/PWA/Screens/ExploreScreen").then((m) => ({ default: m.ExploreScreen }))
+);
+const SavedScreen = lazy(() =>
+  import("../Pages/PWA/Screens/SavedScreen").then((m) => ({ default: m.SavedScreen }))
+);
+const HistoryScreen = lazy(() =>
+  import("../Pages/PWA/Screens/HistoryScreen").then((m) => ({ default: m.HistoryScreen }))
+);
+const ProfileScreen = lazy(() =>
+  import("../Pages/PWA/Screens/ProfileScreen").then((m) => ({ default: m.ProfileScreen }))
+);
+
+const LazyFallback = () => (
+  <div style={{ padding: "36px 20px", textAlign: "center", fontSize: "13px", color: "#64748b" }}>
+    Loading...
+  </div>
+);
 
 export const RouteErrorBoundary = () => {
   const error: any = useRouteError();
@@ -127,19 +150,35 @@ const router = createBrowserRouter([
           },
           {
             path: "/explore",
-            element: <ExploreScreen />,
+            element: (
+              <Suspense fallback={<LazyFallback />}>
+                <ExploreScreen />
+              </Suspense>
+            ),
           },
           {
             path: "/saved",
-            element: <SavedScreen />,
+            element: (
+              <Suspense fallback={<LazyFallback />}>
+                <SavedScreen />
+              </Suspense>
+            ),
           },
           {
             path: "/history",
-            element: <HistoryScreen />,
+            element: (
+              <Suspense fallback={<LazyFallback />}>
+                <HistoryScreen />
+              </Suspense>
+            ),
           },
           {
             path: "/profile",
-            element: <ProfileScreen />,
+            element: (
+              <Suspense fallback={<LazyFallback />}>
+                <ProfileScreen />
+              </Suspense>
+            ),
           },
         ],
       },
@@ -153,11 +192,19 @@ const router = createBrowserRouter([
       // Admin Auth Routes
       {
         path: "/login",
-        element: <Login />,
+        element: (
+          <Suspense fallback={<LazyFallback />}>
+            <Login />
+          </Suspense>
+        ),
       },
       {
         path: "/unauthorized",
-        element: <Unauthorized />,
+        element: (
+          <Suspense fallback={<LazyFallback />}>
+            <Unauthorized />
+          </Suspense>
+        ),
       },
 
       // Protected Dashboard
@@ -165,14 +212,20 @@ const router = createBrowserRouter([
         path: "/dashboard",
         element: (
           <ProtectedRoute>
-            <DashboardLayout />
+            <Suspense fallback={<LazyFallback />}>
+              <DashboardLayout />
+            </Suspense>
           </ProtectedRoute>
         ),
         errorElement: <RouteErrorBoundary />,
         children: [
           {
             index: true,
-            element: <DashboardHome />,
+            element: (
+              <Suspense fallback={<LazyFallback />}>
+                <DashboardHome />
+              </Suspense>
+            ),
           },
           ...dynamicRoutes.map((route) => ({
             path: route.path,

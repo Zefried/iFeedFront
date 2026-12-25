@@ -22,7 +22,7 @@ export const QuranCard: React.FC<CardViewProps> = ({
 
   return (
     <article className="mf-card">
-      <img src={DEFAULT_QURAN_BG} alt="" className="mf-card-bg" />
+      <img src={DEFAULT_QURAN_BG} alt="" decoding="async" className="mf-card-bg" />
       <div className="mf-card-scrim" />
 
       <div className="mf-card-top">

@@ -23,6 +23,8 @@ export const NewsCard: React.FC<CardViewProps> = ({
           src={heroImg}
           alt={item.title}
           referrerPolicy="no-referrer"
+          loading="lazy"
+          decoding="async"
           className="nc-bg-img"
         />
       ) : (
