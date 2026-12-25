@@ -46,27 +46,28 @@
 
 .pwa-findmore-btn {
   height: 36px;
-  padding: 0 14px;
-  border: 1px solid rgba(6, 11, 46, 0.12);
+  padding: 0 15px;
+  border: none;
   border-radius: 999px;
-  background: #ffffff;
-  color: #060b2e;
+  background: #0b0d14;
+  color: #ffffff;
   font-size: 13px;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
   gap: 7px;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(6, 11, 46, 0.06);
-  transition: background 0.15s ease, transform 0.15s ease;
+  box-shadow: 0 4px 12px rgba(11, 13, 20, 0.22);
+  transition: opacity 0.15s ease, transform 0.15s ease;
 }
 
 .pwa-findmore-btn:hover {
-  background: #eef0f6;
+  opacity: 0.9;
+  transform: translateY(-1px);
 }
 
 html.dark .pwa-findmore-btn {
-  background: #161922;
-  color: #f8fafc;
-  border-color: rgba(255, 255, 255, 0.14);
+  background: #ffffff;
+  color: #0b0d14;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
 }

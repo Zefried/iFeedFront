@@ -188,6 +188,22 @@
   color: #ffffff;
 }
 
+.mf-open-wrap {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.mf-open-label {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #060b2e;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+}
+
 .mf-open-btn {
   width: 50px;
   height: 50px;

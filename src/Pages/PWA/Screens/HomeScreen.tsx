@@ -247,14 +247,22 @@ export const HomeScreen = ({ category }: HomeScreenProps) => {
                         <Bookmark size={14} fill={isSaved ? "currentColor" : "none"} />
                       </button>
 
-                      <button
-                        type="button"
-                        className="mf-open-btn"
-                        aria-label="Read full card"
-                        onClick={() => setActiveReader(item)}
-                      >
-                        <ArrowUpRight size={22} strokeWidth={2.2} />
-                      </button>
+                      <div className="mf-open-wrap">
+                        <button
+                          type="button"
+                          className="mf-open-btn"
+                          aria-label="Read more"
+                          onClick={() => setActiveReader(item)}
+                        >
+                          <ArrowUpRight size={22} strokeWidth={2.2} />
+                        </button>
+                        <span
+                          className="mf-open-label"
+                          data-tap-read="true"
+                        >
+                          Read more
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </article>
