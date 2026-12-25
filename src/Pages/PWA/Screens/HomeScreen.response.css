@@ -1,0 +1,32 @@
+/* Small mobile */
+@media (max-width: 380px) {
+  .mf-deck-stage { max-width: 330px; height: 440px; }
+  .mf-card-title { font-size: 20px; }
+  .mf-card-body { max-width: 64%; }
+}
+
+/* Mobile */
+@media (min-width: 381px) and (max-width: 640px) {
+  .mf-deck-stage { max-width: 360px; height: 470px; }
+  .mf-card-title { font-size: 22px; }
+}
+
+/* Tablet */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .mf-deck-stage { max-width: 410px; height: 510px; }
+}
+
+/* Desktop / Window */
+@media (min-width: 1025px) and (max-width: 1599px) {
+  .mf-deck-stage { max-width: 430px; height: 530px; }
+  .mf-card-title { font-size: 26px; }
+}
+
+/* TV / Ultra-wide */
+@media (min-width: 1600px) {
+  .mf-deck-stage { max-width: 500px; height: 610px; }
+  .mf-card-title { font-size: 30px; }
+  .mf-views-pill { height: 44px; font-size: 15px; }
+  .mf-icon-btn { width: 44px; height: 44px; }
+  .mf-open-btn { width: 48px; height: 48px; }
+}

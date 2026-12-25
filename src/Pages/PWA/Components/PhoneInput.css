@@ -1,0 +1,66 @@
+.pwa-phone-input-row {
+  height: 52px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(15, 29, 52, 0.65);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.pwa-phone-input-row:focus-within {
+  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(18, 36, 64, 0.85);
+}
+
+.pwa-dial-select {
+  border: none;
+  background: transparent;
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 600;
+  outline: none;
+  cursor: pointer;
+  max-width: 92px;
+}
+
+.pwa-dial-select option {
+  color: #0b1220;
+  background: #ffffff;
+}
+
+.pwa-phone-divider {
+  width: 1px;
+  height: 22px;
+  background: rgba(255, 255, 255, 0.18);
+  flex-shrink: 0;
+}
+
+.pwa-phone-field {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  font-size: 15.5px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: #ffffff;
+  outline: none;
+}
+
+.pwa-phone-field::placeholder {
+  color: rgba(203, 213, 225, 0.55);
+}
+
+@media (min-width: 1600px) {
+  .pwa-phone-input-row {
+    height: 60px;
+    padding: 0 18px;
+  }
+  .pwa-dial-select,
+  .pwa-phone-field {
+    font-size: 17px;
+  }
+}

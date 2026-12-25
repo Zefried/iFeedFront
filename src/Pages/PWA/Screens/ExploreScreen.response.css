@@ -1,0 +1,8 @@
+/* Small mobile */
+@media (max-width: 380px) { .explore-placeholder-card { padding: 18px; } }
+/* Tablet */
+@media (min-width: 641px) and (max-width: 1024px) { .explore-screen { max-width: 720px; margin: 0 auto; width: 100%; } }
+/* Desktop / Window */
+@media (min-width: 1025px) and (max-width: 1599px) { .explore-screen { max-width: 960px; margin: 0 auto; width: 100%; } }
+/* TV / Ultra-wide */
+@media (min-width: 1600px) { .explore-screen { max-width: 1200px; margin: 0 auto; width: 100%; } .explore-heading { font-size: 26px; } .explore-copy { font-size: 17px; } }

@@ -1,0 +1,23 @@
+/* Small mobile */
+@media (max-width: 380px) {
+  .pf-card { padding: 16px; }
+  .pf-fetch-btn { padding: 0 12px; }
+}
+
+/* Tablet */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .pf-screen { max-width: 560px; }
+}
+
+/* Desktop / Window */
+@media (min-width: 1025px) and (max-width: 1599px) {
+  .pf-screen { max-width: 600px; }
+}
+
+/* TV / Ultra-wide */
+@media (min-width: 1600px) {
+  .pf-screen { max-width: 720px; }
+  .pf-input,
+  .pf-fetch-btn,
+  .pf-save-btn { height: 52px; font-size: 16px; }
+}

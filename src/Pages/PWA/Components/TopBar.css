@@ -1,0 +1,96 @@
+.pwa-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  height: 64px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: transparent;
+}
+
+.pwa-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: #080d33;
+}
+
+.pwa-brand-slashes {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pwa-brand-slashes span {
+  display: block;
+  width: 5px;
+  height: 20px;
+  border-radius: 2px;
+  background: #080d33;
+  transform: skewX(-24deg);
+}
+
+.pwa-brand-word {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.pwa-topbar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pwa-tb-btn {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: #111827;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.15s ease;
+}
+
+.pwa-tb-btn:hover {
+  background: rgba(8, 13, 51, 0.06);
+}
+
+.pwa-tb-dot {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #f59e0b;
+  border: 1.5px solid #f6f8fc;
+}
+
+.pwa-tb-avatar {
+  width: 38px;
+  height: 38px;
+  margin-left: 2px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  background: #ffffff;
+  color: #111827;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+}

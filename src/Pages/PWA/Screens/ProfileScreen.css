@@ -1,0 +1,261 @@
+.pf-screen {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pf-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 0 4px;
+}
+
+.pf-back-btn {
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: #111827;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.pf-back-btn:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.pf-heading {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  color: #0b1138;
+}
+
+.pf-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pf-card {
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 18px;
+  padding: 20px;
+}
+
+.pf-photo-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.pf-avatar-btn {
+  position: relative;
+  width: 92px;
+  height: 92px;
+  padding: 0;
+  border-radius: 999px;
+  border: none;
+  background: #eef2f6;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pf-avatar-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  object-fit: cover;
+}
+
+.pf-avatar-fallback {
+  color: #64748b;
+}
+
+.pf-camera-badge {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: #0b1118;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pf-file-input {
+  display: none;
+}
+
+.pf-photo-hint {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.pf-fields-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pf-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.pf-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #64748b;
+}
+
+.pf-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  background: #f3f4f6;
+  color: #111827;
+  font-size: 14px;
+  font-weight: 500;
+  outline: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.pf-input:focus {
+  border-color: #111827;
+  background: #ffffff;
+}
+
+.pf-password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.pf-password-input {
+  padding-right: 42px;
+}
+
+.pf-eye-btn {
+  position: absolute;
+  right: 10px;
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  color: #64748b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.pf-location-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pf-fetch-btn {
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: #f3f4f6;
+  color: #111827;
+  font-size: 13.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.pf-fetch-btn:hover:not(:disabled) {
+  background: #e5e7eb;
+}
+
+.pf-saved-msg {
+  margin: 0;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: #059669;
+}
+
+.pf-save-btn {
+  width: 100%;
+  height: 48px;
+  border: none;
+  border-radius: 14px;
+  background: #000000;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.pf-save-btn:hover {
+  opacity: 0.9;
+}
+
+.pf-legal {
+  margin: 4px 0 0;
+  text-align: center;
+  font-size: 12.5px;
+  color: #64748b;
+}
+
+.pf-legal-link {
+  color: #dc2626;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.pf-logout-btn {
+  align-self: center;
+  margin-top: 2px;
+  height: 34px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: #64748b;
+  font-size: 12.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.pf-logout-btn:hover {
+  color: #dc2626;
+  background: rgba(220, 38, 38, 0.08);
+}

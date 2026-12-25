@@ -6,6 +6,12 @@ import { Login } from "../Pages/Auth/Login";
 import { ProtectedRoute } from "./ProtectedRoutes";
 import { Unauthorized } from "../Pages/Auth/Unauthorized";
 import { DashboardHome } from "../Pages/Dashboard/DashboardHome";
+import { PWALayout } from "../Pages/PWA/PWALayout";
+import { PhoneScreen } from "../Pages/PWA/Screens/PhoneScreen";
+import { HomeScreen } from "../Pages/PWA/Screens/HomeScreen";
+import { ExploreScreen } from "../Pages/PWA/Screens/ExploreScreen";
+import { SavedScreen } from "../Pages/PWA/Screens/SavedScreen";
+import { ProfileScreen } from "../Pages/PWA/Screens/ProfileScreen";
 import { getFlattenedRoutes } from "../config/navigation";
 
 export const RouteErrorBoundary = () => {
@@ -100,6 +106,47 @@ const router = createBrowserRouter([
       {
         path: "/unauthorized",
         element: <Unauthorized />,
+      },
+
+      // Consumer PWA Routes (pure CSS MVP)
+      {
+        path: "/app/phone",
+        element: <PhoneScreen />,
+      },
+      {
+        path: "/app",
+        element: <PWALayout />,
+        errorElement: <RouteErrorBoundary />,
+        children: [
+          {
+            index: true,
+            element: <Navigate to="/app/phone" replace />,
+          },
+          {
+            path: "home",
+            element: <HomeScreen />,
+          },
+          {
+            path: "goodness",
+            element: <ExploreScreen />,
+          },
+          {
+            path: "explore",
+            element: <ExploreScreen />,
+          },
+          {
+            path: "saved",
+            element: <SavedScreen />,
+          },
+          {
+            path: "profile",
+            element: <ProfileScreen />,
+          },
+          {
+            path: "*",
+            element: <Navigate to="/app/home" replace />,
+          },
+        ],
       },
 
       // Protected Dashboard

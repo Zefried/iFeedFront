@@ -1,0 +1,239 @@
+.home-screen {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.mf-deck-stage {
+  position: relative;
+  width: 100%;
+  max-width: 390px;
+  height: 490px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mf-deck-slot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.mf-deck-slot.is-top {
+  cursor: grab;
+}
+
+.mf-deck-slot.is-top:active {
+  cursor: grabbing;
+}
+
+.mf-deck-slot.is-back {
+  pointer-events: none;
+  filter: blur(1px);
+}
+
+.mf-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 20px;
+  border-radius: 26px;
+  overflow: hidden;
+  background: #f8efe0;
+  box-shadow: 0 22px 52px rgba(8, 13, 51, 0.16);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.mf-card-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+}
+
+.mf-card-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to right,
+    rgba(250, 241, 226, 0.42) 0%,
+    rgba(250, 241, 226, 0.22) 48%,
+    rgba(250, 241, 226, 0) 68%
+  );
+  pointer-events: none;
+}
+
+.mf-card-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.mf-surah-pill,
+.mf-ref-pill,
+.mf-views-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  background: rgba(255, 253, 249, 0.94);
+  color: #0b1138;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+}
+
+.mf-surah-pill {
+  padding: 6px 14px;
+  font-size: 13px;
+}
+
+.mf-ref-pill {
+  padding: 6px 13px;
+  font-size: 12.5px;
+}
+
+.mf-gold-icon {
+  color: #b47b22;
+  flex-shrink: 0;
+}
+
+.mf-card-body {
+  position: relative;
+  z-index: 2;
+  margin-top: auto;
+  margin-bottom: 24px;
+  max-width: 60%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.mf-card-title {
+  margin: 0;
+  font-family: inherit;
+  font-size: 24px;
+  line-height: 1.2;
+  font-weight: 800;
+  color: #060b2e;
+  letter-spacing: -0.02em;
+}
+
+.mf-accent-bar {
+  width: 38px;
+  height: 3.5px;
+  border-radius: 999px;
+  background: #060b2e;
+}
+
+.mf-card-footer {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mf-views-pill {
+  height: 38px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+.mf-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mf-icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(8, 13, 51, 0.08);
+  background: rgba(255, 253, 249, 0.94);
+  color: #060b2e;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.07);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.mf-icon-btn:hover {
+  transform: translateY(-1px);
+  background: #ffffff;
+}
+
+.mf-icon-btn.is-active {
+  background: #080d33;
+  color: #ffffff;
+}
+
+.mf-open-btn {
+  width: 50px;
+  height: 50px;
+  margin-left: 2px;
+  border-radius: 999px;
+  border: none;
+  background: #060b2e;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(6, 11, 46, 0.34);
+  transition: transform 0.15s ease;
+}
+
+.mf-open-btn:hover {
+  transform: scale(1.06);
+}
+
+.mf-deck-done {
+  padding: 28px 24px;
+  border-radius: 22px;
+  background: #ffffff;
+  border: 1px solid rgba(8, 13, 51, 0.08);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.mf-done-text {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.mf-restart-btn {
+  height: 38px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 999px;
+  background: #080d33;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
