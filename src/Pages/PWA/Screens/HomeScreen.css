@@ -18,33 +18,6 @@
   justify-content: center;
 }
 
-.mf-undo-pill {
-  margin-top: 12px;
-  height: 36px;
-  padding: 0 16px;
-  border-radius: 999px;
-  border: 1px solid rgba(6, 11, 46, 0.12);
-  background: #ffffff;
-  color: #060b2e;
-  font-size: 12.5px;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
-  box-shadow: 0 4px 14px rgba(6, 11, 46, 0.08);
-}
-
-.mf-undo-pill:hover {
-  background: #f1f5f9;
-}
-
-html.dark .mf-undo-pill {
-  background: #141720;
-  color: #f8fafc;
-  border-color: rgba(255, 255, 255, 0.14);
-}
-
 .mf-deck-slot {
   position: absolute;
   inset: 0;

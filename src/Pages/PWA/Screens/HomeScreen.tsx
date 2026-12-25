@@ -1,13 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { Clock, RotateCcw, Undo2 } from "lucide-react";
+import { Clock, RotateCcw } from "lucide-react";
 import api from "../../../api/axios";
 import { useCardSwipe } from "../hooks/useCardSwipe";
 import {
   clearReadHistory,
   getReadHistoryIds,
   recordCardRead,
-  removeHistoryItem,
 } from "../hooks/useReadingHistory";
 import { getCardComponent, getReaderComponent } from "../Templates/templateRegistry";
 import {
@@ -200,51 +199,13 @@ export const HomeScreen = ({ category, excludeCategory }: HomeScreenProps) => {
     }
   }, [searchParams, displayItems]);
 
-  const [undoStack, setUndoStack] = useState<Array<{ item: FeedItem; index: number }>>([]);
   const currentItem = displayItems[index] || null;
 
   const handleIndexChange = (next: number) => {
-    if (next > index && currentItem) {
-      if (currentItem.label !== UMMAH_MESSAGE_LABEL) {
-        const swipedId = currentItem.id;
-        recordCardRead(currentItem, "swiped");
-        setUndoStack((prev) => [{ item: currentItem, index }, ...prev].slice(0, 20));
-        if (!showReadDeck && swipedId !== jumpTargetId) {
-          setReadIds((prev) => {
-            if (prev.has(swipedId)) return prev;
-            const updated = new Set(prev);
-            updated.add(swipedId);
-            return updated;
-          });
-          // Current item leaves displayItems, so next unread item shifts into `index`.
-          return;
-        }
-      } else {
-        setUndoStack((prev) => [{ item: currentItem, index }, ...prev].slice(0, 20));
-      }
+    if (next > index && currentItem && currentItem.label !== UMMAH_MESSAGE_LABEL) {
+      recordCardRead(currentItem, "swiped");
     }
     setIndex(next);
-  };
-
-  const handleUndo = () => {
-    if (undoStack.length > 0) {
-      const [last, ...rest] = undoStack;
-      setUndoStack(rest);
-      if (last.item.label !== UMMAH_MESSAGE_LABEL) {
-        removeHistoryItem(last.item.id);
-        setReadIds((prev) => {
-          if (!prev.has(last.item.id)) return prev;
-          const updated = new Set(prev);
-          updated.delete(last.item.id);
-          return updated;
-        });
-      }
-      setIndex(Math.max(0, Math.min(last.index, displayItems.length)));
-      return;
-    }
-    if (index > 0) {
-      setIndex(index - 1);
-    }
   };
 
   const { exitDir, topCardRef, swipeHandlers } = useCardSwipe({
@@ -321,7 +282,6 @@ export const HomeScreen = ({ category, excludeCategory }: HomeScreenProps) => {
               onClick={() => {
                 clearReadHistory();
                 setReadIds(new Set());
-                setUndoStack([]);
                 setShowReadDeck(false);
                 setIndex(0);
               }}
@@ -341,12 +301,6 @@ export const HomeScreen = ({ category, excludeCategory }: HomeScreenProps) => {
         {index >= displayItems.length ? (
           <div className="mf-deck-done">
             <p className="mf-done-text">You&apos;re all caught up for now.</p>
-            {(index > 0 || undoStack.length > 0) && (
-              <button type="button" className="mf-restart-btn" onClick={handleUndo}>
-                <Undo2 size={15} />
-                <span>Undo last swipe</span>
-              </button>
-            )}
             <button type="button" className="mf-restart-btn" onClick={() => setIndex(0)}>
               <RotateCcw size={15} />
               <span>Restart deck</span>
@@ -408,18 +362,6 @@ export const HomeScreen = ({ category, excludeCategory }: HomeScreenProps) => {
           })
         )}
       </div>
-
-      {index < displayItems.length && (index > 0 || undoStack.length > 0) && (
-        <button
-          type="button"
-          className="mf-undo-pill"
-          aria-label="Undo last swipe"
-          onClick={handleUndo}
-        >
-          <Undo2 size={14} />
-          <span>Undo</span>
-        </button>
-      )}
 
       {activeReader && ReaderComponent && (
         <ReaderComponent
