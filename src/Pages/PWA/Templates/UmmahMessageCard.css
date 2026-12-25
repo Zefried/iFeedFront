@@ -34,6 +34,12 @@
   letter-spacing: 0.1em;
 }
 
+.umc-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .umc-pos {
   display: inline-flex;
   align-items: center;
@@ -44,6 +50,23 @@
   color: #060b2e;
   font-size: 12px;
   font-weight: 600;
+}
+
+.umc-close-btn {
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #060b2e;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.umc-close-btn:hover {
+  background: #e2e8f0;
 }
 
 .umc-scroll {
@@ -134,5 +157,7 @@ html.dark .umc-card {
 html.dark .umc-heading { color: #f8fafc; }
 html.dark .umc-para { color: #cbd5e1; }
 html.dark .umc-pos { background: rgba(255, 255, 255, 0.1); color: #f8fafc; }
+html.dark .umc-close-btn { background: rgba(255, 255, 255, 0.1); color: #f8fafc; }
+html.dark .umc-close-btn:hover { background: rgba(255, 255, 255, 0.18); }
 html.dark .umc-highlight { color: #6ee7b7; background: rgba(16, 185, 129, 0.14); border-left-color: #10b981; }
 html.dark .umc-share-btn { background: rgba(255, 255, 255, 0.08); color: #f1f5f9; border-color: rgba(255, 255, 255, 0.12); }

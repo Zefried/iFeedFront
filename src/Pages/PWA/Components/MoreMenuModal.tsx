@@ -8,6 +8,7 @@ import {
   ChevronDown,
   ChevronRight,
   Download,
+  History,
   LogOut,
   Moon,
   RefreshCw,
@@ -21,6 +22,7 @@ import api from "../../../api/axios";
 import { useModalHistory } from "../hooks/useModalHistory";
 import { useWeeklyScreenTimeSnapshot } from "../hooks/useWeeklyScreenTime";
 import { usePwaInstall } from "../hooks/usePwaInstall";
+import { loadReadHistory } from "../hooks/useReadingHistory";
 import "./MoreMenuModal.css";
 
 interface MoreMenuModalProps {
@@ -67,6 +69,7 @@ export const MoreMenuModal: React.FC<MoreMenuModalProps> = ({ open, onClose }) =
   const storedUser = getStoredUser();
   const isAdmin = storedUser?.role === "admin";
   const displayPhone = localStorage.getItem("pwa_user_phone") || storedUser?.phone || "";
+  const historyCount = open ? loadReadHistory().length : 0;
 
   useEffect(() => {
     if (!open || !isAdmin) return;
@@ -230,6 +233,24 @@ export const MoreMenuModal: React.FC<MoreMenuModalProps> = ({ open, onClose }) =
             >
               <span className="mm-row-icon"><User size={17} /></span>
               <span className="mm-row-text">Profile</span>
+              <ChevronRight size={17} className="mm-row-arrow" />
+            </button>
+
+            <button
+              type="button"
+              className="mm-row"
+              onClick={() => {
+                onClose();
+                navigate("/history");
+              }}
+            >
+              <span className="mm-row-icon"><History size={17} /></span>
+              <div className="mm-row-col">
+                <span className="mm-row-text">History</span>
+                <span className="mm-row-hint">
+                  {historyCount > 0 ? `${historyCount} card${historyCount === 1 ? "" : "s"} read` : "Read cards appear here"}
+                </span>
+              </div>
               <ChevronRight size={17} className="mm-row-arrow" />
             </button>
 

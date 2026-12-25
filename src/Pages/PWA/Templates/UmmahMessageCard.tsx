@@ -1,10 +1,32 @@
 import React, { useState } from "react";
-import { Check, Download, Eye, HeartHandshake, Share2 } from "lucide-react";
+import { Check, Download, Eye, HeartHandshake, Share2, X } from "lucide-react";
 import { usePwaInstall } from "../hooks/usePwaInstall";
 import type { CardViewProps, FeedItem } from "./types";
 import "./UmmahMessageCard.css";
 
 export const UMMAH_MESSAGE_LABEL = "ummah-message";
+export const UMMAH_DISMISS_STORAGE_KEY = "ifeed_ummah_msg_dismissed_at";
+export const UMMAH_SNOOZE_MS = 4 * 60 * 60 * 1000; // 4 hours
+
+export function isUmmahMessageDismissed(): boolean {
+  try {
+    const raw = localStorage.getItem(UMMAH_DISMISS_STORAGE_KEY);
+    if (!raw) return false;
+    const dismissedAt = Number(raw);
+    if (!Number.isFinite(dismissedAt) || dismissedAt <= 0) return false;
+    return Date.now() - dismissedAt < UMMAH_SNOOZE_MS;
+  } catch {
+    return false;
+  }
+}
+
+export function dismissUmmahMessage(): void {
+  try {
+    localStorage.setItem(UMMAH_DISMISS_STORAGE_KEY, String(Date.now()));
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 export const UMMAH_MESSAGE = {
   heading: "My brothers and sisters, this message is important.",
@@ -32,7 +54,7 @@ export const UMMAH_PINNED_ITEM: FeedItem = {
   ].join("\n\n"),
 };
 
-export const UmmahMessageCard: React.FC<CardViewProps> = ({ positionLabel }) => {
+export const UmmahMessageCard: React.FC<CardViewProps> = ({ positionLabel, onDismiss }) => {
   const { isInstalled, isIOS, canPrompt, promptInstall } = usePwaInstall();
   const [copied, setCopied] = useState(false);
   const [showHint, setShowHint] = useState(false);
@@ -64,10 +86,23 @@ export const UmmahMessageCard: React.FC<CardViewProps> = ({ positionLabel }) => 
           <HeartHandshake size={14} />
           <span>UMMAH</span>
         </span>
-        <span className="umc-pos">
-          <Eye size={13} />
-          <span>{positionLabel}</span>
-        </span>
+        <div className="umc-head-right">
+          <span className="umc-pos">
+            <Eye size={13} />
+            <span>{positionLabel}</span>
+          </span>
+          {onDismiss && (
+            <button
+              type="button"
+              className="umc-close-btn"
+              aria-label="Close message for 4 hours"
+              title="Hide for 4 hours"
+              onClick={onDismiss}
+            >
+              <X size={15} />
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="umc-scroll">

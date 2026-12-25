@@ -11,6 +11,7 @@ import { PhoneScreen } from "../Pages/PWA/Screens/PhoneScreen";
 import { HomeScreen } from "../Pages/PWA/Screens/HomeScreen";
 import { ExploreScreen } from "../Pages/PWA/Screens/ExploreScreen";
 import { SavedScreen } from "../Pages/PWA/Screens/SavedScreen";
+import { HistoryScreen } from "../Pages/PWA/Screens/HistoryScreen";
 import { ProfileScreen } from "../Pages/PWA/Screens/ProfileScreen";
 import { getFlattenedRoutes } from "../config/navigation";
 
@@ -131,6 +132,10 @@ const router = createBrowserRouter([
           {
             path: "/saved",
             element: <SavedScreen />,
+          },
+          {
+            path: "/history",
+            element: <HistoryScreen />,
           },
           {
             path: "/profile",

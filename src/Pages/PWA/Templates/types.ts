@@ -44,6 +44,7 @@ export interface CardViewProps {
   onToggleSave: () => void;
   onShare: () => void;
   onOpenReader: () => void;
+  onDismiss?: () => void;
 }
 
 export interface ReaderViewProps {
