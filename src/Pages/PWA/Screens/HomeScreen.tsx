@@ -125,20 +125,35 @@ export const HomeScreen = ({ category, excludeCategory }: HomeScreenProps) => {
     };
   }, [category, excludeCategory]);
 
-  const hasChapterJump = Boolean(
-    Number(searchParams.get("chapter")) && Number(searchParams.get("verse"))
-  );
+  const jumpChapter = Number(searchParams.get("chapter"));
+  const jumpVerse = Number(searchParams.get("verse"));
+  const jumpTargetId = useMemo(() => {
+    if (!jumpChapter || !jumpVerse) return null;
+    const targetRef = `${jumpChapter}:${jumpVerse}`;
+    const found = items.find((it) => {
+      if (it.metadata?.verse_ref?.trim() === targetRef) return true;
+      return (
+        Number(it.metadata?.chapter) === jumpChapter &&
+        Number(it.metadata?.ayah) === jumpVerse
+      );
+    });
+    return found?.id ?? null;
+  }, [items, jumpChapter, jumpVerse]);
 
   const displayItems = useMemo(() => {
-    const unread =
-      showReadDeck || hasChapterJump
-        ? items
-        : items.filter((it) => !readIds.has(it.id) || it.id === activeReader?.id);
+    const unread = showReadDeck
+      ? items
+      : items.filter(
+          (it) =>
+            !readIds.has(it.id) ||
+            it.id === activeReader?.id ||
+            it.id === jumpTargetId
+        );
     if (isUmmah && !ummahDismissed) {
       return [UMMAH_PINNED_ITEM, ...unread];
     }
     return unread;
-  }, [isUmmah, ummahDismissed, items, readIds, showReadDeck, hasChapterJump, activeReader?.id]);
+  }, [isUmmah, ummahDismissed, items, readIds, showReadDeck, activeReader?.id, jumpTargetId]);
 
   const openReader = (item: FeedItem) => {
     if (item.label === UMMAH_MESSAGE_LABEL) return;
@@ -196,9 +211,22 @@ export const HomeScreen = ({ category, excludeCategory }: HomeScreenProps) => {
   const handleIndexChange = (next: number) => {
     if (next > index && currentItem) {
       if (currentItem.label !== UMMAH_MESSAGE_LABEL) {
+        const swipedId = currentItem.id;
         recordCardRead(currentItem, "swiped");
+        setUndoStack((prev) => [{ item: currentItem, index }, ...prev].slice(0, 20));
+        if (!showReadDeck && swipedId !== jumpTargetId) {
+          setReadIds((prev) => {
+            if (prev.has(swipedId)) return prev;
+            const updated = new Set(prev);
+            updated.add(swipedId);
+            return updated;
+          });
+          // Current item leaves displayItems, so next unread item shifts into `index`.
+          return;
+        }
+      } else {
+        setUndoStack((prev) => [{ item: currentItem, index }, ...prev].slice(0, 20));
       }
-      setUndoStack((prev) => [{ item: currentItem, index }, ...prev].slice(0, 20));
     }
     setIndex(next);
   };
@@ -208,13 +236,15 @@ export const HomeScreen = ({ category, excludeCategory }: HomeScreenProps) => {
       const [last, ...rest] = undoStack;
       setUndoStack(rest);
       if (last.item.label !== UMMAH_MESSAGE_LABEL) {
-        // Keep explicitly-read entries intact; undo only removes un-read swipe record
-        const isExplicitRead = readIds.has(last.item.id);
-        if (!isExplicitRead) {
-          removeHistoryItem(last.item.id);
-        }
+        removeHistoryItem(last.item.id);
+        setReadIds((prev) => {
+          if (!prev.has(last.item.id)) return prev;
+          const updated = new Set(prev);
+          updated.delete(last.item.id);
+          return updated;
+        });
       }
-      setIndex(Math.max(0, Math.min(last.index, Math.max(0, displayItems.length - 1))));
+      setIndex(Math.max(0, Math.min(last.index, displayItems.length)));
       return;
     }
     if (index > 0) {

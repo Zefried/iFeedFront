@@ -70,13 +70,9 @@ export function clearReadHistory(): void {
 }
 
 /**
- * Returns IDs of cards explicitly opened & read (used to move read cards out of the unread deck).
- * Swiped-past cards are stored in History without abruptly mutating the active stack index.
+ * Returns IDs of all cards in History (both read and swiped) so they stay out
+ * of the active unread deck until undone or cleared.
  */
 export function getReadHistoryIds(): Set<string> {
-  return new Set(
-    loadReadHistory()
-      .filter((entry) => entry.action !== "swiped")
-      .map((entry) => entry.item.id)
-  );
+  return new Set(loadReadHistory().map((entry) => entry.item.id));
 }
