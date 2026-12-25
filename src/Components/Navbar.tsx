@@ -112,7 +112,7 @@ export const Navbar = ({
               className="profile-item"
               onClick={() => {
                 auth?.logout();
-                navigate("/login");
+                navigate("/phone");
               }}
             >
               <LogOut size={15} />

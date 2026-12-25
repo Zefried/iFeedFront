@@ -16,14 +16,14 @@ export const ProtectedRoute = ({
   // prevent flicker
   if (!authContext || authContext.isLoading) return null;
 
-  // not logged in
+  // not logged in — send straight to consumer phone sign-in (never legacy /login)
   if (!authContext.isAuthenticated) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/phone" replace />;
   }
 
-  // role check
+  // role check — never render admin routes for regular users
   if (allowedRoles && (!role || !allowedRoles.includes(role))) {
-    return <Navigate to="/unauthorized" replace />;
+    return <Navigate to="/home" replace />;
   }
 
   return <>{children}</>; // safe render

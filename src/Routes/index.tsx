@@ -13,12 +13,6 @@ const DashboardLayout = lazy(() =>
 const DashboardHome = lazy(() =>
   import("../Pages/Dashboard/DashboardHome").then((m) => ({ default: m.DashboardHome }))
 );
-const Login = lazy(() =>
-  import("../Pages/Auth/Login").then((m) => ({ default: m.Login }))
-);
-const Unauthorized = lazy(() =>
-  import("../Pages/Auth/Unauthorized").then((m) => ({ default: m.Unauthorized }))
-);
 const ExploreScreen = lazy(() =>
   import("../Pages/PWA/Screens/ExploreScreen").then((m) => ({ default: m.ExploreScreen }))
 );
@@ -82,7 +76,7 @@ export const RouteErrorBoundary = () => {
           Unexpected View Error
         </h2>
         <p style={{ fontSize: "13px", color: "var(--mono-text-muted)", marginBottom: "20px", lineHeight: 1.5 }}>
-          {error?.message || error?.statusText || "An unexpected error occurred while rendering this dashboard view."}
+          {error?.message || error?.statusText || "Something went wrong while loading this screen."}
         </p>
 
         <div style={{ display: "flex", gap: "10px", justifyContent: "center" }}>
@@ -91,15 +85,15 @@ export const RouteErrorBoundary = () => {
             onClick={() => window.location.reload()}
           >
             <RefreshCw size={14} />
-            <span>Reload View</span>
+            <span>Reload</span>
           </button>
           <a
-            href="/dashboard"
+            href="/home"
             className="mono-btn mono-btn-primary"
             style={{ textDecoration: "none" }}
           >
             <ArrowLeft size={14} />
-            <span>Dashboard</span>
+            <span>Home</span>
           </a>
         </div>
       </div>
@@ -193,29 +187,21 @@ const router = createBrowserRouter([
         element: <Navigate to="/home" replace />,
       },
 
-      // Admin Auth Routes
+      // Redirect legacy /login and /unauthorized to consumer flow
       {
         path: "/login",
-        element: (
-          <Suspense fallback={<LazyFallback />}>
-            <Login />
-          </Suspense>
-        ),
+        element: <Navigate to="/phone" replace />,
       },
       {
         path: "/unauthorized",
-        element: (
-          <Suspense fallback={<LazyFallback />}>
-            <Unauthorized />
-          </Suspense>
-        ),
+        element: <Navigate to="/home" replace />,
       },
 
-      // Protected Dashboard
+      // Protected Admin Dashboard (strictly role === "admin" only; users redirect to /home)
       {
         path: "/dashboard",
         element: (
-          <ProtectedRoute>
+          <ProtectedRoute allowedRoles={["admin"]}>
             <Suspense fallback={<LazyFallback />}>
               <DashboardLayout />
             </Suspense>
