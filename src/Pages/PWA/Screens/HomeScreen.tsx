@@ -21,10 +21,10 @@ import "./HomeScreen.response.css";
 
 interface HomeScreenProps {
   category?: string;
-  excludeCategory?: string;
+  excludeCategories?: string[];
 }
 
-export const HomeScreen = ({ category, excludeCategory }: HomeScreenProps) => {
+export const HomeScreen = ({ category, excludeCategories }: HomeScreenProps) => {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
@@ -38,7 +38,11 @@ export const HomeScreen = ({ category, excludeCategory }: HomeScreenProps) => {
   const [ummahDismissed, setUmmahDismissed] = useState<boolean>(() => isUmmahMessageDismissed());
   const [activeReader, setActiveReader] = useState<FeedItem | null>(null);
   const isUmmah = category?.trim().toLowerCase() === "community";
-  const isPulse = Boolean(excludeCategory);
+  const isPulse = Boolean(excludeCategories?.length);
+  const excludeKey = (excludeCategories || [])
+    .map((c) => c.trim().toLowerCase())
+    .filter(Boolean)
+    .join(",");
 
   // Load user's saved card IDs from DB when authenticated
   useEffect(() => {
@@ -93,9 +97,9 @@ export const HomeScreen = ({ category, excludeCategory }: HomeScreenProps) => {
       .then(({ data }) => {
         if (cancelled) return;
         const rawList = Array.isArray(data?.data?.items) ? data.data.items : [];
-        const excluded = excludeCategory?.trim().toLowerCase();
-        const list = excluded
-          ? rawList.filter((it) => it.category.trim().toLowerCase() !== excluded)
+        const excludedSet = excludeKey ? new Set(excludeKey.split(",")) : null;
+        const list = excludedSet
+          ? rawList.filter((it) => !excludedSet.has(it.category.trim().toLowerCase()))
           : rawList;
         setItems(list);
       })
@@ -109,7 +113,7 @@ export const HomeScreen = ({ category, excludeCategory }: HomeScreenProps) => {
     return () => {
       cancelled = true;
     };
-  }, [category, excludeCategory]);
+  }, [category, excludeKey]);
 
   const jumpChapter = Number(searchParams.get("chapter"));
   const jumpVerse = Number(searchParams.get("verse"));

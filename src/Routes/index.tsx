@@ -140,7 +140,7 @@ const router = createBrowserRouter([
           },
           {
             path: "/pulse",
-            element: <HomeScreen excludeCategory="Quran" />,
+            element: <HomeScreen excludeCategories={["Quran", "Community"]} />,
           },
           {
             path: "/goodness",
