@@ -46,12 +46,14 @@ export const HomeScreen = () => {
   const [index, setIndex] = useState(0);
   const [savedIds, setSavedIds] = useState<Record<string, boolean>>({});
   const [activeReader, setActiveReader] = useState<FeedItem | null>(null);
-  const [dragX, setDragX] = useState(0);
-  const [dragging, setDragging] = useState(false);
   const [exitDir, setExitDir] = useState<"left" | "right" | null>(null);
   const startXRef = useRef<number | null>(null);
+  const dragXRef = useRef<number>(0);
+  const draggingRef = useRef<boolean>(false);
   const startTimeRef = useRef<number>(0);
   const forwardDirRef = useRef<"left" | "right" | null>(null);
+  const topCardRef = useRef<HTMLDivElement | null>(null);
+  const rafRef = useRef<number | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -96,6 +98,16 @@ export const HomeScreen = () => {
 
   const visible = useMemo(() => items.slice(index, index + 3), [items, index]);
 
+  const resetTopTransform = (smooth = true) => {
+    const el = topCardRef.current;
+    if (!el) return;
+    el.style.transition = smooth
+      ? "transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease"
+      : "none";
+    el.style.transform = "translate3d(0px, 0px, 0px) scale(1) rotate(0deg)";
+    el.style.opacity = "1";
+  };
+
   const triggerSwipe = (dir: "left" | "right") => {
     if (exitDir || items.length === 0) return;
 
@@ -106,21 +118,23 @@ export const HomeScreen = () => {
     const isForward = dir === forwardDirRef.current;
 
     if (!isForward && index <= 0) {
-      setDragX(0);
+      dragXRef.current = 0;
+      resetTopTransform(true);
       return;
     }
     if (isForward && index >= items.length) {
-      setDragX(0);
+      dragXRef.current = 0;
+      resetTopTransform(true);
       return;
     }
 
     setExitDir(dir);
-    setDragging(false);
+    draggingRef.current = false;
     window.setTimeout(() => {
       setIndex((i) => (isForward ? i + 1 : Math.max(0, i - 1)));
-      setDragX(0);
+      dragXRef.current = 0;
       setExitDir(null);
-    }, 170);
+    }, 240);
   };
 
   const handleShare = (item: FeedItem) => {
@@ -173,21 +187,21 @@ export const HomeScreen = () => {
                 ? 420
                 : exitDir === "left"
                   ? -420
-                  : dragX
+                  : 0
               : stackPos === 1
-                ? 22
-                : -22;
-            const ty = stackPos === 0 ? 0 : 12;
+                ? 18
+                : -18;
+            const ty = stackPos === 0 ? 0 : 10;
             const rot = isTop
               ? exitDir === "right"
-                ? 14
+                ? 12
                 : exitDir === "left"
-                  ? -14
-                  : dragX * 0.04
+                  ? -12
+                  : 0
               : stackPos === 1
-                ? 5
-                : -5;
-            const scale = stackPos === 0 ? 1 : 0.94;
+                ? 4
+                : -4;
+            const scale = stackPos === 0 ? 1 : stackPos === 1 ? 0.955 : 0.92;
             const isSaved = Boolean(savedIds[item.id]);
             const { surah, ref } = getBadgeRef(item);
             const isQuran = item.category.trim().toLowerCase() === "quran";
@@ -198,20 +212,25 @@ export const HomeScreen = () => {
             return (
               <div
                 key={item.id}
+                ref={isTop ? topCardRef : undefined}
                 className={`mf-deck-slot ${isTop ? "is-top" : "is-back"}`}
                 style={{
                   zIndex: 10 - stackPos,
                   transform: `translate3d(${tx}px, ${ty}px, 0) scale(${scale}) rotate(${rot}deg)`,
-                  transition: isTop && dragging ? "none" : "transform 0.17s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.17s ease",
-                  opacity: isTop && exitDir ? 0 : stackPos === 0 ? 1 : 0.72,
+                  transition: "transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease",
+                  opacity: isTop && exitDir ? 0 : stackPos === 0 ? 1 : stackPos === 1 ? 0.82 : 0.6,
                 }}
                 onPointerDown={
                   isTop
                     ? (e: React.PointerEvent<HTMLDivElement>) => {
                         if ((e.target as HTMLElement).closest("button")) return;
                         startXRef.current = e.clientX;
+                        dragXRef.current = 0;
                         startTimeRef.current = performance.now();
-                        setDragging(true);
+                        draggingRef.current = true;
+                        if (topCardRef.current) {
+                          topCardRef.current.style.transition = "none";
+                        }
                         e.currentTarget.setPointerCapture(e.pointerId);
                       }
                     : undefined
@@ -219,23 +238,39 @@ export const HomeScreen = () => {
                 onPointerMove={
                   isTop
                     ? (e) => {
-                        if (!dragging || startXRef.current === null) return;
-                        setDragX(e.clientX - startXRef.current);
+                        if (!draggingRef.current || startXRef.current === null) return;
+                        const dx = e.clientX - startXRef.current;
+                        dragXRef.current = dx;
+                        if (rafRef.current) cancelAnimationFrame(rafRef.current);
+                        rafRef.current = requestAnimationFrame(() => {
+                          const el = topCardRef.current;
+                          if (!el) return;
+                          const rotDeg = dx * 0.032;
+                          const fade = Math.max(0.75, 1 - Math.abs(dx) / 900);
+                          el.style.transform = `translate3d(${dx}px, 0px, 0px) scale(1) rotate(${rotDeg}deg)`;
+                          el.style.opacity = String(fade);
+                        });
                       }
                     : undefined
                 }
                 onPointerUp={
                   isTop
                     ? () => {
-                        if (!dragging) return;
-                        setDragging(false);
+                        if (!draggingRef.current) return;
+                        draggingRef.current = false;
                         startXRef.current = null;
+                        if (rafRef.current) {
+                          cancelAnimationFrame(rafRef.current);
+                          rafRef.current = null;
+                        }
+                        const dx = dragXRef.current;
                         const elapsed = performance.now() - startTimeRef.current;
-                        const isQuickFlick = Math.abs(dragX) >= 18 && elapsed < 220;
-                        if (Math.abs(dragX) >= 38 || isQuickFlick) {
-                          triggerSwipe(dragX > 0 ? "right" : "left");
+                        const isQuickFlick = Math.abs(dx) >= 18 && elapsed < 220;
+                        if (Math.abs(dx) >= 38 || isQuickFlick) {
+                          triggerSwipe(dx > 0 ? "right" : "left");
                         } else {
-                          setDragX(0);
+                          dragXRef.current = 0;
+                          resetTopTransform(true);
                         }
                       }
                     : undefined
@@ -243,9 +278,14 @@ export const HomeScreen = () => {
                 onPointerCancel={
                   isTop
                     ? () => {
-                        setDragging(false);
+                        draggingRef.current = false;
                         startXRef.current = null;
-                        setDragX(0);
+                        dragXRef.current = 0;
+                        if (rafRef.current) {
+                          cancelAnimationFrame(rafRef.current);
+                          rafRef.current = null;
+                        }
+                        resetTopTransform(true);
                       }
                     : undefined
                 }

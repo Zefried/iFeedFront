@@ -25,6 +25,9 @@
   height: 100%;
   user-select: none;
   touch-action: none;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 .mf-deck-slot.is-top {
@@ -37,7 +40,6 @@
 
 .mf-deck-slot.is-back {
   pointer-events: none;
-  filter: blur(1px);
 }
 
 .mf-card {
