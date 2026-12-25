@@ -34,8 +34,6 @@ export function useCardSwipe({
 
   const startXRef = useRef<number | null>(null);
   const startYRef = useRef<number | null>(null);
-  const startRelYRef = useRef<number>(1);
-  const tapReadTargetRef = useRef<boolean>(false);
   const dragXRef = useRef<number>(0);
   const dragYRef = useRef<number>(0);
   const draggingRef = useRef<boolean>(false);
@@ -106,11 +104,8 @@ export function useCardSwipe({
       const target = e.target as HTMLElement;
       if (target.closest("button")) return;
 
-      const rect = e.currentTarget.getBoundingClientRect();
       startXRef.current = e.clientX;
       startYRef.current = e.clientY;
-      startRelYRef.current = rect.height > 0 ? (e.clientY - rect.top) / rect.height : 1;
-      tapReadTargetRef.current = Boolean(target.closest("[data-tap-read]"));
       dragXRef.current = 0;
       dragYRef.current = 0;
       startTimeRef.current = performance.now();
@@ -151,7 +146,7 @@ export function useCardSwipe({
     const elapsed = performance.now() - startTimeRef.current;
     const isCleanTap = Math.abs(dx) < 10 && Math.abs(dy) < 10 && elapsed < 300;
 
-    if (isCleanTap && (tapReadTargetRef.current || startRelYRef.current <= 0.45)) {
+    if (isCleanTap) {
       dragXRef.current = 0;
       dragYRef.current = 0;
       resetCardPosition(true);

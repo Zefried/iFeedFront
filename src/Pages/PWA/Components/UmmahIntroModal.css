@@ -1,0 +1,156 @@
+.um-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 75;
+  background: rgba(6, 11, 46, 0.34);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.um-modal {
+  width: 100%;
+  max-width: 420px;
+  max-height: 82dvh;
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.96);
+  color: #0b1138;
+  padding: 18px 20px 20px;
+  box-shadow: 0 24px 64px rgba(6, 11, 46, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.um-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.um-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #059669;
+}
+
+.um-close-btn {
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #060b2e;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.um-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding-right: 2px;
+}
+
+.um-heading {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.25;
+  font-weight: 800;
+  color: #060b2e;
+}
+
+.um-para {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.58;
+  color: #334155;
+}
+
+.um-highlight {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(5, 150, 105, 0.1);
+  border-left: 3px solid #059669;
+  color: #065f46;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.um-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.um-continue-btn {
+  height: 44px;
+  border: none;
+  border-radius: 12px;
+  background: #060b2e;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.um-share-btn {
+  height: 40px;
+  border: 1px solid rgba(6, 11, 46, 0.12);
+  border-radius: 12px;
+  background: #f8fafc;
+  color: #060b2e;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+}
+
+.um-install-btn {
+  height: 40px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #0b0b14 0%, #4c1d95 55%, #be123c 100%);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+}
+
+.um-install-hint {
+  margin: 0;
+  font-size: 11.5px;
+  text-align: center;
+  color: #4c1d95;
+}
+
+html.dark .um-modal {
+  background: rgba(15, 17, 23, 0.96);
+  color: #f1f5f9;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+html.dark .um-heading { color: #f8fafc; }
+html.dark .um-para { color: #cbd5e1; }
+html.dark .um-close-btn { background: rgba(255, 255, 255, 0.1); color: #f8fafc; }
+html.dark .um-share-btn { background: rgba(255, 255, 255, 0.08); color: #f1f5f9; border-color: rgba(255, 255, 255, 0.12); }

@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { ArrowUpRight, BookOpen, Bookmark, Eye, Hexagon, RotateCcw, Share2 } from "lucide-react";
 import api from "../../../api/axios";
 import { QuranReaderModal } from "../Components/QuranReaderModal";
+import { UmmahIntroModal } from "../Components/UmmahIntroModal";
 import { useCardSwipe } from "../hooks/useCardSwipe";
 import "./HomeScreen.css";
 import "./HomeScreen.response.css";
@@ -51,6 +52,12 @@ export const HomeScreen = ({ category }: HomeScreenProps) => {
   const [index, setIndex] = useState(0);
   const [savedIds, setSavedIds] = useState<Record<string, boolean>>({});
   const [activeReader, setActiveReader] = useState<FeedItem | null>(null);
+  const isUmmah = category?.trim().toLowerCase() === "community";
+  const [ummahIntroOpen, setUmmahIntroOpen] = useState(isUmmah);
+
+  useEffect(() => {
+    setUmmahIntroOpen(isUmmah);
+  }, [isUmmah]);
 
   useEffect(() => {
     let cancelled = false;
@@ -283,6 +290,11 @@ export const HomeScreen = ({ category }: HomeScreenProps) => {
           onClose={() => setActiveReader(null)}
         />
       )}
+
+      <UmmahIntroModal
+        open={ummahIntroOpen}
+        onClose={() => setUmmahIntroOpen(false)}
+      />
     </section>
   );
 };
