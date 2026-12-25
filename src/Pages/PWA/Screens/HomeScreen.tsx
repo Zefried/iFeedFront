@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { RotateCcw } from "lucide-react";
 import api from "../../../api/axios";
-import { UmmahIntroModal } from "../Components/UmmahIntroModal";
 import { useCardSwipe } from "../hooks/useCardSwipe";
 import { getCardComponent, getReaderComponent } from "../Templates/templateRegistry";
+import { UMMAH_MESSAGE_LABEL, UMMAH_PINNED_ITEM } from "../Templates/UmmahMessageCard";
 import type { FeedItem } from "../Templates/types";
 import "./HomeScreen.css";
 import "./HomeScreen.response.css";
@@ -36,11 +36,6 @@ export const HomeScreen = ({ category }: HomeScreenProps) => {
   const [savedIds, setSavedIds] = useState<Record<string, boolean>>({});
   const [activeReader, setActiveReader] = useState<FeedItem | null>(null);
   const isUmmah = category?.trim().toLowerCase() === "community";
-  const [ummahIntroOpen, setUmmahIntroOpen] = useState(isUmmah);
-
-  useEffect(() => {
-    setUmmahIntroOpen(isUmmah);
-  }, [isUmmah]);
 
   // Load user's saved card IDs from DB when authenticated
   useEffect(() => {
@@ -106,34 +101,41 @@ export const HomeScreen = ({ category }: HomeScreenProps) => {
     };
   }, [category]);
 
+  const displayItems = useMemo(
+    () => (isUmmah ? [UMMAH_PINNED_ITEM, ...items] : items),
+    [isUmmah, items]
+  );
+
   // Jump to selected chapter/verse from FindMore modal
   useEffect(() => {
-    if (items.length === 0) return;
+    if (displayItems.length === 0) return;
     const ch = Number(searchParams.get("chapter"));
     const vs = Number(searchParams.get("verse"));
     if (!ch || !vs) return;
 
     const targetRef = `${ch}:${vs}`;
-    const foundIdx = items.findIndex((it) => {
+    const foundIdx = displayItems.findIndex((it) => {
       if (it.metadata?.verse_ref?.trim() === targetRef) return true;
       return Number(it.metadata?.chapter) === ch && Number(it.metadata?.ayah) === vs;
     });
     if (foundIdx !== -1) {
       setIndex(foundIdx);
     }
-  }, [searchParams, items]);
+  }, [searchParams, displayItems]);
 
-  const currentItem = items[index] || null;
+  const currentItem = displayItems[index] || null;
   const { exitDir, topCardRef, swipeHandlers } = useCardSwipe({
     index,
-    total: items.length,
+    total: displayItems.length,
     onIndexChange: setIndex,
     onTapRead: () => {
-      if (currentItem) setActiveReader(currentItem);
+      if (currentItem && currentItem.label !== UMMAH_MESSAGE_LABEL) {
+        setActiveReader(currentItem);
+      }
     },
   });
 
-  const visible = useMemo(() => items.slice(index, index + 3), [items, index]);
+  const visible = useMemo(() => displayItems.slice(index, index + 3), [displayItems, index]);
 
   const handleShare = (item: FeedItem) => {
     const ref = getBadgeRef(item);
@@ -153,29 +155,26 @@ export const HomeScreen = ({ category }: HomeScreenProps) => {
         <div className="mf-deck-done">
           <p className="mf-done-text">Loading cards...</p>
         </div>
-        <UmmahIntroModal open={ummahIntroOpen} onClose={() => setUmmahIntroOpen(false)} />
       </section>
     );
   }
 
-  if (error || items.length === 0) {
+  if (error && displayItems.length === 0) {
     return (
       <section className="home-screen">
         <div className="mf-deck-done">
-          <p className="mf-done-text">
-            {error || (isUmmah ? "No Ummah stories published yet." : "No cards published yet.")}
-          </p>
-          {isUmmah && (
-            <button
-              type="button"
-              className="mf-restart-btn"
-              onClick={() => setUmmahIntroOpen(true)}
-            >
-              <span>Read Ummah Message</span>
-            </button>
-          )}
+          <p className="mf-done-text">{error}</p>
         </div>
-        <UmmahIntroModal open={ummahIntroOpen} onClose={() => setUmmahIntroOpen(false)} />
+      </section>
+    );
+  }
+
+  if (displayItems.length === 0) {
+    return (
+      <section className="home-screen">
+        <div className="mf-deck-done">
+          <p className="mf-done-text">No cards published yet.</p>
+        </div>
       </section>
     );
   }
@@ -183,7 +182,7 @@ export const HomeScreen = ({ category }: HomeScreenProps) => {
   return (
     <section className="home-screen">
       <div className="mf-deck-stage">
-        {index >= items.length ? (
+        {index >= displayItems.length ? (
           <div className="mf-deck-done">
             <p className="mf-done-text">You&apos;re all caught up for now.</p>
             <button type="button" className="mf-restart-btn" onClick={() => setIndex(0)}>
@@ -216,7 +215,7 @@ export const HomeScreen = ({ category }: HomeScreenProps) => {
                 : -4;
             const scale = stackPos === 0 ? 1 : stackPos === 1 ? 0.955 : 0.92;
             const isSaved = Boolean(savedIds[item.id]);
-            const CardComponent = getCardComponent(item.category);
+            const CardComponent = getCardComponent(item.category, item.label);
 
             return (
               <div
@@ -233,7 +232,7 @@ export const HomeScreen = ({ category }: HomeScreenProps) => {
               >
                 <CardComponent
                   item={item}
-                  positionLabel={`${index + 1}/${items.length}`}
+                  positionLabel={`${index + 1}/${displayItems.length}`}
                   isSaved={isSaved}
                   onToggleSave={() => void toggleSave(item.id)}
                   onShare={() => handleShare(item)}
@@ -254,11 +253,6 @@ export const HomeScreen = ({ category }: HomeScreenProps) => {
           onClose={() => setActiveReader(null)}
         />
       )}
-
-      <UmmahIntroModal
-        open={ummahIntroOpen}
-        onClose={() => setUmmahIntroOpen(false)}
-      />
     </section>
   );
 };

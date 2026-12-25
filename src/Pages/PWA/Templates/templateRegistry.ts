@@ -2,6 +2,7 @@ import type React from "react";
 import { QuranCard } from "./QuranCard";
 import { NewsCard } from "./NewsCard";
 import { NewsReaderModal } from "./NewsReaderModal";
+import { UmmahMessageCard, UMMAH_MESSAGE_LABEL } from "./UmmahMessageCard";
 import { QuranReaderModal } from "../Components/QuranReaderModal";
 import type { CardViewProps, ReaderViewProps } from "./types";
 
@@ -15,7 +16,10 @@ const READER_REGISTRY: Record<string, React.FC<ReaderViewProps>> = {
   default: NewsReaderModal,
 };
 
-export function getCardComponent(category?: string | null): React.FC<CardViewProps> {
+export function getCardComponent(category?: string | null, label?: string | null): React.FC<CardViewProps> {
+  if ((label || "").trim().toLowerCase() === UMMAH_MESSAGE_LABEL) {
+    return UmmahMessageCard;
+  }
   const key = (category || "").trim().toLowerCase();
   return CARD_REGISTRY[key] || CARD_REGISTRY.default;
 }
