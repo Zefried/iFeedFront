@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
-import { Bookmark, HeartHandshake, Home, LayoutGrid } from "lucide-react";
+import { Activity, Bookmark, HeartHandshake, Home, LayoutGrid } from "lucide-react";
 import { MoreMenuModal } from "./MoreMenuModal";
 import "./BottomBar.css";
 
@@ -24,6 +24,14 @@ export const BottomBar = () => {
         >
           <HeartHandshake size={20} strokeWidth={2} />
           <span className="pwa-nav-label">Ummah</span>
+        </NavLink>
+
+        <NavLink
+          to="/pulse"
+          className={({ isActive }) => `pwa-nav-item ${isActive ? "is-active" : ""}`}
+        >
+          <Activity size={20} strokeWidth={2} />
+          <span className="pwa-nav-label">Pulse</span>
         </NavLink>
 
         <NavLink

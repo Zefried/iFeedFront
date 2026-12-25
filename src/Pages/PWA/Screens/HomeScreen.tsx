@@ -15,23 +15,9 @@ import {
   UMMAH_MESSAGE_LABEL,
   UMMAH_PINNED_ITEM,
 } from "../Templates/UmmahMessageCard";
-import type { FeedItem } from "../Templates/types";
+import { getItemBadgeRef, type FeedItem } from "../Templates/types";
 import "./HomeScreen.css";
 import "./HomeScreen.response.css";
-
-function getBadgeRef(item: FeedItem): string {
-  const isQuran = item.category.trim().toLowerCase() === "quran";
-  if (isQuran) {
-    const surah = item.metadata?.surah?.trim() || item.subCategory || item.category;
-    const verseRef = item.metadata?.verse_ref?.trim();
-    if (verseRef) return `${surah} · ${verseRef}`;
-    if (item.metadata?.chapter && item.metadata?.ayah) {
-      return `${surah} · ${item.metadata.chapter}:${item.metadata.ayah}`;
-    }
-    return surah;
-  }
-  return item.label || item.subCategory || item.category;
-}
 
 interface HomeScreenProps {
   category?: string;
@@ -50,9 +36,8 @@ export const HomeScreen = ({ category, excludeCategory }: HomeScreenProps) => {
   const [showReadDeck, setShowReadDeck] = useState(false);
   const [ummahDismissed, setUmmahDismissed] = useState<boolean>(() => isUmmahMessageDismissed());
   const [activeReader, setActiveReader] = useState<FeedItem | null>(null);
-  const isUmmah =
-    category?.trim().toLowerCase() === "community" ||
-    excludeCategory?.trim().toLowerCase() === "quran";
+  const isUmmah = category?.trim().toLowerCase() === "community";
+  const isPulse = Boolean(excludeCategory);
 
   // Load user's saved card IDs from DB when authenticated
   useEffect(() => {
@@ -264,7 +249,7 @@ export const HomeScreen = ({ category, excludeCategory }: HomeScreenProps) => {
   const visible = useMemo(() => displayItems.slice(index, index + 3), [displayItems, index]);
 
   const handleShare = (item: FeedItem) => {
-    const ref = getBadgeRef(item);
+    const ref = getItemBadgeRef(item);
     const text = `${item.title} (${ref})`;
     if (navigator.share) {
       navigator.share({ title: ref, text }).catch(() => {});
@@ -304,8 +289,10 @@ export const HomeScreen = ({ category, excludeCategory }: HomeScreenProps) => {
             {hasReadSome
               ? "All cards moved to History."
               : isUmmah
-                ? "No new Ummah stories yet."
-                : "No cards published yet."}
+                ? "No new Ummah updates yet."
+                : isPulse
+                  ? "No new Pulse updates yet."
+                  : "No cards published yet."}
           </p>
           {hasReadSome && (
             <button

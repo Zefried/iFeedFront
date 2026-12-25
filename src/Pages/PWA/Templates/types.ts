@@ -54,3 +54,17 @@ export interface ReaderViewProps {
   onShare: () => void;
   onClose: () => void;
 }
+
+export function getItemBadgeRef(item: FeedItem): string {
+  const isQuran = item.category.trim().toLowerCase() === "quran";
+  if (isQuran) {
+    const surah = item.metadata?.surah?.trim() || item.subCategory || item.category;
+    const verseRef = item.metadata?.verse_ref?.trim();
+    if (verseRef) return `${surah} · ${verseRef}`;
+    if (item.metadata?.chapter && item.metadata?.ayah) {
+      return `${surah} · ${item.metadata.chapter}:${item.metadata.ayah}`;
+    }
+    return surah;
+  }
+  return item.label || item.subCategory || item.category;
+}

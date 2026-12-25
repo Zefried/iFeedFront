@@ -2,23 +2,9 @@ import { useEffect, useState } from "react";
 import { Bookmark, Trash2 } from "lucide-react";
 import api from "../../../api/axios";
 import { getReaderComponent } from "../Templates/templateRegistry";
-import type { FeedItem } from "../Templates/types";
+import { getItemBadgeRef, type FeedItem } from "../Templates/types";
 import "./SavedScreen.css";
 import "./SavedScreen.response.css";
-
-function getItemBadge(item: FeedItem): string {
-  const isQuran = item.category.trim().toLowerCase() === "quran";
-  if (isQuran) {
-    const surah = item.metadata?.surah?.trim() || item.subCategory || item.category;
-    const ref = item.metadata?.verse_ref?.trim();
-    if (ref) return `${surah} · ${ref}`;
-    if (item.metadata?.chapter && item.metadata?.ayah) {
-      return `${surah} · ${item.metadata.chapter}:${item.metadata.ayah}`;
-    }
-    return surah;
-  }
-  return item.label || item.subCategory || item.category;
-}
 
 export const SavedScreen = () => {
   const [items, setItems] = useState<FeedItem[]>([]);
@@ -67,9 +53,9 @@ export const SavedScreen = () => {
   };
 
   const handleShare = (item: FeedItem) => {
-    const text = `${item.title} (${getItemBadge(item)})`;
+    const text = `${item.title} (${getItemBadgeRef(item)})`;
     if (navigator.share) {
-      navigator.share({ title: getItemBadge(item), text }).catch(() => {});
+      navigator.share({ title: getItemBadgeRef(item), text }).catch(() => {});
     } else {
       navigator.clipboard?.writeText(text).catch(() => {});
     }
@@ -103,7 +89,7 @@ export const SavedScreen = () => {
           {items.map((item) => (
             <article key={item.id} className="saved-item-card">
               <div className="saved-item-body" onClick={() => setActiveReader(item)}>
-                <span className="saved-item-badge">{getItemBadge(item)}</span>
+                <span className="saved-item-badge">{getItemBadgeRef(item)}</span>
                 <h2 className="saved-item-title">{item.title}</h2>
                 {item.quickSummary && (
                   <p className="saved-item-summary">{item.quickSummary}</p>

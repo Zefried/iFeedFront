@@ -142,6 +142,10 @@ const router = createBrowserRouter([
           },
           {
             path: "/ummah",
+            element: <HomeScreen category="Community" />,
+          },
+          {
+            path: "/pulse",
             element: <HomeScreen excludeCategory="Quran" />,
           },
           {

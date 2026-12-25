@@ -8,22 +8,8 @@ import {
   type HistoryEntry,
 } from "../hooks/useReadingHistory";
 import { getReaderComponent } from "../Templates/templateRegistry";
-import type { FeedItem } from "../Templates/types";
+import { getItemBadgeRef, type FeedItem } from "../Templates/types";
 import "./HistoryScreen.css";
-
-function getItemBadge(item: FeedItem): string {
-  const isQuran = item.category.trim().toLowerCase() === "quran";
-  if (isQuran) {
-    const surah = item.metadata?.surah?.trim() || item.subCategory || item.category;
-    const ref = item.metadata?.verse_ref?.trim();
-    if (ref) return `${surah} · ${ref}`;
-    if (item.metadata?.chapter && item.metadata?.ayah) {
-      return `${surah} · ${item.metadata.chapter}:${item.metadata.ayah}`;
-    }
-    return surah;
-  }
-  return item.label || item.subCategory || item.category;
-}
 
 function formatReadTime(timestamp: number): string {
   const diffSec = Math.max(0, Math.floor((Date.now() - timestamp) / 1000));
@@ -89,9 +75,9 @@ export const HistoryScreen = () => {
   };
 
   const handleShare = (item: FeedItem) => {
-    const text = `${item.title} (${getItemBadge(item)})`;
+    const text = `${item.title} (${getItemBadgeRef(item)})`;
     if (navigator.share) {
-      navigator.share({ title: getItemBadge(item), text }).catch(() => {});
+      navigator.share({ title: getItemBadgeRef(item), text }).catch(() => {});
     } else {
       navigator.clipboard?.writeText(text).catch(() => {});
     }
@@ -127,7 +113,7 @@ export const HistoryScreen = () => {
             <article key={item.id} className="hist-item-card">
               <div className="hist-item-body" onClick={() => setActiveReader(item)}>
                 <div className="hist-item-meta">
-                  <span className="hist-item-badge">{getItemBadge(item)}</span>
+                  <span className="hist-item-badge">{getItemBadgeRef(item)}</span>
                   <div className="hist-item-right">
                     <span
                       className={`hist-action-tag ${
