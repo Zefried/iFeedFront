@@ -123,12 +123,21 @@ export const HistoryScreen = () => {
         </div>
       ) : (
         <div className="hist-list">
-          {entries.map(({ item, readAt }) => (
+          {entries.map(({ item, readAt, action }) => (
             <article key={item.id} className="hist-item-card">
               <div className="hist-item-body" onClick={() => setActiveReader(item)}>
                 <div className="hist-item-meta">
                   <span className="hist-item-badge">{getItemBadge(item)}</span>
-                  <span className="hist-item-time">{formatReadTime(readAt)}</span>
+                  <div className="hist-item-right">
+                    <span
+                      className={`hist-action-tag ${
+                        action === "swiped" ? "is-swiped" : "is-read"
+                      }`}
+                    >
+                      {action === "swiped" ? "Swiped" : "Read"}
+                    </span>
+                    <span className="hist-item-time">{formatReadTime(readAt)}</span>
+                  </div>
                 </div>
                 <h2 className="hist-item-title">{item.title}</h2>
                 {item.quickSummary && (

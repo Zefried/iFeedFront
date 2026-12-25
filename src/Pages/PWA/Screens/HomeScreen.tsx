@@ -1,9 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Clock, RotateCcw } from "lucide-react";
+import { Clock, RotateCcw, Undo2 } from "lucide-react";
 import api from "../../../api/axios";
 import { useCardSwipe } from "../hooks/useCardSwipe";
-import { getReadHistoryIds, recordCardRead } from "../hooks/useReadingHistory";
+import {
+  getReadHistoryIds,
+  recordCardRead,
+  removeHistoryItem,
+} from "../hooks/useReadingHistory";
 import { getCardComponent, getReaderComponent } from "../Templates/templateRegistry";
 import {
   dismissUmmahMessage,
@@ -179,11 +183,42 @@ export const HomeScreen = ({ category }: HomeScreenProps) => {
     }
   }, [searchParams, displayItems]);
 
+  const [undoStack, setUndoStack] = useState<Array<{ item: FeedItem; index: number }>>([]);
   const currentItem = displayItems[index] || null;
+
+  const handleIndexChange = (next: number) => {
+    if (next > index && currentItem) {
+      if (currentItem.label !== UMMAH_MESSAGE_LABEL) {
+        recordCardRead(currentItem, "swiped");
+      }
+      setUndoStack((prev) => [{ item: currentItem, index }, ...prev].slice(0, 20));
+    }
+    setIndex(next);
+  };
+
+  const handleUndo = () => {
+    if (undoStack.length > 0) {
+      const [last, ...rest] = undoStack;
+      setUndoStack(rest);
+      if (last.item.label !== UMMAH_MESSAGE_LABEL) {
+        // Keep explicitly-read entries intact; undo only removes un-read swipe record
+        const isExplicitRead = readIds.has(last.item.id);
+        if (!isExplicitRead) {
+          removeHistoryItem(last.item.id);
+        }
+      }
+      setIndex(Math.max(0, Math.min(last.index, Math.max(0, displayItems.length - 1))));
+      return;
+    }
+    if (index > 0) {
+      setIndex(index - 1);
+    }
+  };
+
   const { exitDir, topCardRef, swipeHandlers } = useCardSwipe({
     index,
     total: displayItems.length,
-    onIndexChange: setIndex,
+    onIndexChange: handleIndexChange,
     onTapRead: () => {
       if (currentItem) openReader(currentItem);
     },
@@ -269,6 +304,12 @@ export const HomeScreen = ({ category }: HomeScreenProps) => {
         {index >= displayItems.length ? (
           <div className="mf-deck-done">
             <p className="mf-done-text">You&apos;re all caught up for now.</p>
+            {(index > 0 || undoStack.length > 0) && (
+              <button type="button" className="mf-restart-btn" onClick={handleUndo}>
+                <Undo2 size={15} />
+                <span>Undo last swipe</span>
+              </button>
+            )}
             <button type="button" className="mf-restart-btn" onClick={() => setIndex(0)}>
               <RotateCcw size={15} />
               <span>Restart deck</span>
@@ -330,6 +371,18 @@ export const HomeScreen = ({ category }: HomeScreenProps) => {
           })
         )}
       </div>
+
+      {index < displayItems.length && (index > 0 || undoStack.length > 0) && (
+        <button
+          type="button"
+          className="mf-undo-pill"
+          aria-label="Undo last swipe"
+          onClick={handleUndo}
+        >
+          <Undo2 size={14} />
+          <span>Undo</span>
+        </button>
+      )}
 
       {activeReader && ReaderComponent && (
         <ReaderComponent
