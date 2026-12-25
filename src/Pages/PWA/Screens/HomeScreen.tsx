@@ -1,43 +1,26 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { ArrowUpRight, BookOpen, Bookmark, Eye, Hexagon, RotateCcw, Share2 } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 import api from "../../../api/axios";
-import { QuranReaderModal } from "../Components/QuranReaderModal";
 import { UmmahIntroModal } from "../Components/UmmahIntroModal";
 import { useCardSwipe } from "../hooks/useCardSwipe";
+import { getCardComponent, getReaderComponent } from "../Templates/templateRegistry";
+import type { FeedItem } from "../Templates/types";
 import "./HomeScreen.css";
 import "./HomeScreen.response.css";
 
-const DEFAULT_QURAN_BG = "/images/quran-card-bg.jpg";
-
-interface FeedItem {
-  id: string;
-  category: string;
-  subCategory: string;
-  label: string;
-  title: string;
-  quickSummary: string;
-  longSummary: string;
-  metadata?: {
-    surah?: string;
-    chapter?: number;
-    ayah?: number;
-    verse_ref?: string;
-    core_question?: { question?: string };
-  };
-  media?: {
-    images?: string[];
-  };
-}
-
-function getBadgeRef(item: FeedItem): { surah: string; ref: string } {
-  const surah = item.metadata?.surah?.trim() || item.subCategory || item.category;
-  const verseRef = item.metadata?.verse_ref?.trim();
-  if (verseRef) return { surah, ref: `${surah} · ${verseRef}` };
-  if (item.metadata?.chapter && item.metadata?.ayah) {
-    return { surah, ref: `${surah} · ${item.metadata.chapter}:${item.metadata.ayah}` };
+function getBadgeRef(item: FeedItem): string {
+  const isQuran = item.category.trim().toLowerCase() === "quran";
+  if (isQuran) {
+    const surah = item.metadata?.surah?.trim() || item.subCategory || item.category;
+    const verseRef = item.metadata?.verse_ref?.trim();
+    if (verseRef) return `${surah} · ${verseRef}`;
+    if (item.metadata?.chapter && item.metadata?.ayah) {
+      return `${surah} · ${item.metadata.chapter}:${item.metadata.ayah}`;
+    }
+    return surah;
   }
-  return { surah, ref: item.label || surah };
+  return item.label || item.subCategory || item.category;
 }
 
 interface HomeScreenProps {
@@ -153,7 +136,7 @@ export const HomeScreen = ({ category }: HomeScreenProps) => {
   const visible = useMemo(() => items.slice(index, index + 3), [items, index]);
 
   const handleShare = (item: FeedItem) => {
-    const { ref } = getBadgeRef(item);
+    const ref = getBadgeRef(item);
     const text = `${item.title} (${ref})`;
     if (navigator.share) {
       navigator.share({ title: ref, text }).catch(() => {});
@@ -161,6 +144,8 @@ export const HomeScreen = ({ category }: HomeScreenProps) => {
       navigator.clipboard?.writeText(text).catch(() => {});
     }
   };
+
+  const ReaderComponent = activeReader ? getReaderComponent(activeReader.category) : null;
 
   if (loading) {
     return (
@@ -231,11 +216,7 @@ export const HomeScreen = ({ category }: HomeScreenProps) => {
                 : -4;
             const scale = stackPos === 0 ? 1 : stackPos === 1 ? 0.955 : 0.92;
             const isSaved = Boolean(savedIds[item.id]);
-            const { surah, ref } = getBadgeRef(item);
-            const isQuran = item.category.trim().toLowerCase() === "quran";
-            const bgUrl = isQuran
-              ? DEFAULT_QURAN_BG
-              : item.media?.images?.[0] || DEFAULT_QURAN_BG;
+            const CardComponent = getCardComponent(item.category);
 
             return (
               <div
@@ -250,83 +231,22 @@ export const HomeScreen = ({ category }: HomeScreenProps) => {
                 }}
                 {...(isTop ? swipeHandlers : {})}
               >
-                <article className="mf-card">
-                  <img src={bgUrl} alt="" className="mf-card-bg" />
-                  <div className="mf-card-scrim" />
-
-                  <div className="mf-card-top">
-                    <span className="mf-surah-pill">
-                      <Hexagon size={13} strokeWidth={2.2} className="mf-gold-icon" />
-                      <span>{surah}</span>
-                    </span>
-                  </div>
-
-                  <div className="mf-card-body">
-                    <span className="mf-ref-pill">
-                      <BookOpen size={13} className="mf-gold-icon" />
-                      <span>{ref}</span>
-                    </span>
-
-                    <h2 className="mf-card-title" data-tap-read="true">
-                      {item.title}
-                    </h2>
-                    <span className="mf-accent-bar" />
-                  </div>
-
-                  <div className="mf-card-footer">
-                    <span className="mf-views-pill">
-                      <Eye size={14} />
-                      <span>
-                        {index + 1}/{items.length}
-                      </span>
-                    </span>
-
-                    <div className="mf-actions">
-                      <button
-                        type="button"
-                        className="mf-icon-btn"
-                        aria-label="Share"
-                        onClick={() => handleShare(item)}
-                      >
-                        <Share2 size={14} />
-                      </button>
-
-                      <button
-                        type="button"
-                        className={`mf-icon-btn ${isSaved ? "is-active" : ""}`}
-                        aria-label={isSaved ? "Saved" : "Save"}
-                        onClick={() => void toggleSave(item.id)}
-                      >
-                        <Bookmark size={14} fill={isSaved ? "currentColor" : "none"} />
-                      </button>
-
-                      <div className="mf-open-wrap">
-                        <button
-                          type="button"
-                          className="mf-open-btn"
-                          aria-label="Read more"
-                          onClick={() => setActiveReader(item)}
-                        >
-                          <ArrowUpRight size={22} strokeWidth={2.2} />
-                        </button>
-                        <span
-                          className="mf-open-label"
-                          data-tap-read="true"
-                        >
-                          Read more
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </article>
+                <CardComponent
+                  item={item}
+                  positionLabel={`${index + 1}/${items.length}`}
+                  isSaved={isSaved}
+                  onToggleSave={() => void toggleSave(item.id)}
+                  onShare={() => handleShare(item)}
+                  onOpenReader={() => setActiveReader(item)}
+                />
               </div>
             );
           })
         )}
       </div>
 
-      {activeReader && (
-        <QuranReaderModal
+      {activeReader && ReaderComponent && (
+        <ReaderComponent
           item={activeReader}
           saved={Boolean(savedIds[activeReader.id])}
           onToggleSave={() => void toggleSave(activeReader.id)}

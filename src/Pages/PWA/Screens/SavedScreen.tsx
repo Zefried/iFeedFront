@@ -1,25 +1,30 @@
 import { useEffect, useState } from "react";
 import { Bookmark, Trash2 } from "lucide-react";
 import api from "../../../api/axios";
-import { QuranReaderModal, type QuranReaderItem } from "../Components/QuranReaderModal";
+import { getReaderComponent } from "../Templates/templateRegistry";
+import type { FeedItem } from "../Templates/types";
 import "./SavedScreen.css";
 import "./SavedScreen.response.css";
 
-function getItemBadge(item: QuranReaderItem): string {
-  const surah = item.metadata?.surah?.trim() || item.subCategory || item.category;
-  const ref = item.metadata?.verse_ref?.trim();
-  if (ref) return `${surah} · ${ref}`;
-  if (item.metadata?.chapter && item.metadata?.ayah) {
-    return `${surah} · ${item.metadata.chapter}:${item.metadata.ayah}`;
+function getItemBadge(item: FeedItem): string {
+  const isQuran = item.category.trim().toLowerCase() === "quran";
+  if (isQuran) {
+    const surah = item.metadata?.surah?.trim() || item.subCategory || item.category;
+    const ref = item.metadata?.verse_ref?.trim();
+    if (ref) return `${surah} · ${ref}`;
+    if (item.metadata?.chapter && item.metadata?.ayah) {
+      return `${surah} · ${item.metadata.chapter}:${item.metadata.ayah}`;
+    }
+    return surah;
   }
-  return surah;
+  return item.label || item.subCategory || item.category;
 }
 
 export const SavedScreen = () => {
-  const [items, setItems] = useState<QuranReaderItem[]>([]);
+  const [items, setItems] = useState<FeedItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [activeReader, setActiveReader] = useState<QuranReaderItem | null>(null);
+  const [activeReader, setActiveReader] = useState<FeedItem | null>(null);
 
   useEffect(() => {
     if (!localStorage.getItem("token")) {
@@ -33,7 +38,7 @@ export const SavedScreen = () => {
     setError("");
 
     api
-      .get<{ success: boolean; data?: { items?: QuranReaderItem[] } }>("/v1/saved")
+      .get<{ success: boolean; data?: { items?: FeedItem[] } }>("/v1/saved")
       .then(({ data }) => {
         if (cancelled) return;
         setItems(Array.isArray(data?.data?.items) ? data.data.items : []);
@@ -61,7 +66,7 @@ export const SavedScreen = () => {
     }
   };
 
-  const handleShare = (item: QuranReaderItem) => {
+  const handleShare = (item: FeedItem) => {
     const text = `${item.title} (${getItemBadge(item)})`;
     if (navigator.share) {
       navigator.share({ title: getItemBadge(item), text }).catch(() => {});
@@ -69,6 +74,8 @@ export const SavedScreen = () => {
       navigator.clipboard?.writeText(text).catch(() => {});
     }
   };
+
+  const ReaderComponent = activeReader ? getReaderComponent(activeReader.category) : null;
 
   return (
     <section className="saved-screen">
@@ -115,8 +122,8 @@ export const SavedScreen = () => {
         </div>
       )}
 
-      {activeReader && (
-        <QuranReaderModal
+      {activeReader && ReaderComponent && (
+        <ReaderComponent
           item={activeReader}
           saved={true}
           onToggleSave={() => void handleUnsave(activeReader.id)}
