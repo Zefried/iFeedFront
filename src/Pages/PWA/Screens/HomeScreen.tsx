@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import { useSearchParams } from "react-router-dom";
-import { ArrowUpRight, BookOpen, Bookmark, Eye, Hexagon, RotateCcw, Share2, X } from "lucide-react";
+import { ArrowUpRight, BookOpen, Bookmark, Eye, Hexagon, RotateCcw, Share2 } from "lucide-react";
 import api from "../../../api/axios";
+import { QuranReaderModal } from "../Components/QuranReaderModal";
 import "./HomeScreen.css";
 import "./HomeScreen.response.css";
 
@@ -302,37 +302,17 @@ export const HomeScreen = () => {
         )}
       </div>
 
-      {activeReader &&
-        createPortal(
-          <div className="mf-reader-backdrop" onClick={() => setActiveReader(null)}>
-            <div className="mf-reader-sheet" onClick={(e) => e.stopPropagation()}>
-              <div className="mf-reader-head">
-                <span className="mf-reader-kicker">{getBadgeRef(activeReader).ref}</span>
-                <button
-                  type="button"
-                  className="mf-reader-close"
-                  aria-label="Close reader"
-                  onClick={() => setActiveReader(null)}
-                >
-                  <X size={18} />
-                </button>
-              </div>
-
-              <div className="mf-reader-body">
-                <h1 className="mf-reader-title">{activeReader.title}</h1>
-                {(activeReader.longSummary || activeReader.quickSummary)
-                  .split(/\n{2,}/)
-                  .filter(Boolean)
-                  .map((p, idx) => (
-                    <p key={idx} className="mf-reader-para">
-                      {p}
-                    </p>
-                  ))}
-              </div>
-            </div>
-          </div>,
-          document.body
-        )}
+      {activeReader && (
+        <QuranReaderModal
+          item={activeReader}
+          saved={Boolean(savedIds[activeReader.id])}
+          onToggleSave={() =>
+            setSavedIds((prev) => ({ ...prev, [activeReader.id]: !prev[activeReader.id] }))
+          }
+          onShare={() => handleShare(activeReader)}
+          onClose={() => setActiveReader(null)}
+        />
+      )}
     </section>
   );
 };

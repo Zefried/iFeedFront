@@ -9,6 +9,18 @@
   position: relative;
 }
 
+.pwa-shell.is-home {
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.pwa-shell.is-home .pwa-main {
+  overflow: hidden;
+  justify-content: center;
+  padding: 8px 16px 96px;
+}
+
 .pwa-main {
   flex: 1;
   min-height: 0;
