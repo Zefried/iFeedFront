@@ -2,7 +2,9 @@ import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import {
+  BarChart3,
   CheckCircle2,
+  ChevronDown,
   ChevronRight,
   Download,
   LogOut,
@@ -37,12 +39,28 @@ export const MoreMenuModal: React.FC<MoreMenuModalProps> = ({ open, onClose }) =
   const navigate = useNavigate();
   const [isDark, setIsDark] = useState(() => document.documentElement.classList.contains("dark"));
   const [showIosGuide, setShowIosGuide] = useState(false);
+  const [analyticsOpen, setAnalyticsOpen] = useState(false);
+  const [selectedDayKey, setSelectedDayKey] = useState<string | null>(null);
   const [totalUsers, setTotalUsers] = useState<number | null>(null);
   const [totalPwaInstalled, setTotalPwaInstalled] = useState<number | null>(null);
 
   useModalHistory(open, onClose, "more-menu");
   const { days, totalMinutes } = useWeeklyScreenTimeSnapshot(open);
   const { isInstalled, isIOS, canPrompt, promptInstall } = usePwaInstall();
+
+  const formatDuration = (totalSecs: number) => {
+    const mins = Math.floor(totalSecs / 60);
+    const hrs = Math.floor(mins / 60);
+    const remMins = mins % 60;
+    if (hrs > 0) return `${hrs}h ${remMins}m`;
+    if (mins > 0) return `${mins}m`;
+    if (totalSecs > 0) return `${totalSecs}s`;
+    return "0m";
+  };
+
+  const todayDay = days.find((d) => d.isToday) || days[0];
+  const activeDay = days.find((d) => d.key === selectedDayKey) || todayDay;
+  const totalSeconds = days.reduce((sum, d) => sum + d.seconds, 0);
 
   const storedUser = getStoredUser();
   const isAdmin = storedUser?.role === "admin";
@@ -115,31 +133,63 @@ export const MoreMenuModal: React.FC<MoreMenuModalProps> = ({ open, onClose }) =
         </div>
 
         <div className="mm-scroll">
-          {/* Instagram-style Black & Purple Weekly Analytics */}
-          <section className="mm-analytics-card">
-            <div className="mm-analytics-head">
-              <div>
-                <span className="mm-analytics-kicker">YOUR WEEK</span>
-                <div className="mm-analytics-total">{totalMinutes} min</div>
-              </div>
-              <span className="mm-analytics-pill">Time spent</span>
+          {/* Collapsible Time Spent Analytics */}
+          <button
+            type="button"
+            className={`mm-row mm-analytics-toggle ${analyticsOpen ? "is-open" : ""}`}
+            onClick={() => setAnalyticsOpen((v) => !v)}
+          >
+            <span className="mm-row-icon is-purple"><BarChart3 size={17} /></span>
+            <div className="mm-row-col">
+              <span className="mm-row-text">Time Spent</span>
+              <span className="mm-row-hint">
+                {totalMinutes > 0 ? `${formatDuration(totalSeconds)} this week` : "Tap to view daily chart"}
+              </span>
             </div>
+            <ChevronDown
+              size={17}
+              className={`mm-row-arrow mm-chevron ${analyticsOpen ? "is-rotated" : ""}`}
+            />
+          </button>
 
-            <div className="mm-bars">
-              {days.map((d) => {
-                const heightPct = d.seconds > 0 ? Math.max(14, Math.round((d.seconds / maxSec) * 100)) : 8;
-                return (
-                  <div key={d.key} className={`mm-bar-col ${d.isToday ? "is-today" : ""}`}>
-                    <span className="mm-bar-val">{d.minutes > 0 ? `${d.minutes}m` : ""}</span>
-                    <div className="mm-bar-track">
-                      <div className="mm-bar-fill" style={{ height: `${heightPct}%` }} />
-                    </div>
-                    <span className="mm-bar-label">{d.label}</span>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
+          {analyticsOpen && (
+            <section className="mm-analytics-card">
+              <div className="mm-analytics-head">
+                <div>
+                  <span className="mm-analytics-kicker">
+                    {activeDay.isToday ? "TODAY" : activeDay.label.toUpperCase()}
+                  </span>
+                  <div className="mm-analytics-total">{formatDuration(activeDay.seconds)}</div>
+                </div>
+                <span className="mm-analytics-pill">
+                  Week: {formatDuration(totalSeconds)}
+                </span>
+              </div>
+
+              <div className="mm-bars">
+                {days.map((d) => {
+                  const isSelected = d.key === activeDay.key;
+                  const heightPct = d.seconds > 0 ? Math.max(14, Math.round((d.seconds / maxSec) * 100)) : 8;
+                  return (
+                    <button
+                      key={d.key}
+                      type="button"
+                      className={`mm-bar-col ${isSelected ? "is-today" : ""}`}
+                      onClick={() => setSelectedDayKey(d.key)}
+                    >
+                      <span className="mm-bar-val">
+                        {isSelected ? formatDuration(d.seconds) : d.minutes > 0 ? `${d.minutes}m` : ""}
+                      </span>
+                      <div className="mm-bar-track">
+                        <div className="mm-bar-fill" style={{ height: `${heightPct}%` }} />
+                      </div>
+                      <span className="mm-bar-label">{d.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          )}
 
           {/* Admin Analytics (only for admin role) */}
           {isAdmin && (

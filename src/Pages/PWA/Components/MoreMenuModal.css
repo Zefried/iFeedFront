@@ -139,10 +139,27 @@
 
 .mm-bar-col {
   height: 100%;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
+}
+
+.mm-row-icon.is-purple {
+  color: #7c3aed;
+  background: rgba(124, 58, 237, 0.12);
+}
+
+.mm-chevron {
+  transition: transform 0.2s ease;
+}
+
+.mm-chevron.is-rotated {
+  transform: rotate(180deg);
 }
 
 .mm-bar-val {
@@ -392,6 +409,7 @@ html.dark .mm-title { color: #f8fafc; }
 html.dark .mm-close-btn { background: rgba(255, 255, 255, 0.1); color: #f8fafc; }
 html.dark .mm-row { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.08); color: #f1f5f9; }
 html.dark .mm-row-icon { background: rgba(255, 255, 255, 0.1); color: #f1f5f9; }
+html.dark .mm-row-icon.is-purple { background: rgba(168, 85, 247, 0.2); color: #d8b4fe; }
 html.dark .mm-ios-guide { background: rgba(124, 58, 237, 0.18); color: #ede9fe; }
 html.dark .mm-admin-card { background: rgba(124, 58, 237, 0.15); border-color: rgba(167, 139, 250, 0.3); }
 html.dark .mm-admin-label { color: #ede9fe; }
