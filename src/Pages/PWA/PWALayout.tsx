@@ -6,7 +6,7 @@ import "./PWALayout.css";
 
 export const PWALayout = () => {
   const { pathname } = useLocation();
-  const isHome = pathname === "/home" || pathname === "/ummah";
+  const isHome = pathname === "/home";
   useTrackScreenTime();
 
   return (

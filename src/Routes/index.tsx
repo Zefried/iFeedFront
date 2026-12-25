@@ -9,6 +9,7 @@ import { DashboardHome } from "../Pages/Dashboard/DashboardHome";
 import { PWALayout } from "../Pages/PWA/PWALayout";
 import { PhoneScreen } from "../Pages/PWA/Screens/PhoneScreen";
 import { HomeScreen } from "../Pages/PWA/Screens/HomeScreen";
+import { UmmahScreen } from "../Pages/PWA/Screens/UmmahScreen";
 import { ExploreScreen } from "../Pages/PWA/Screens/ExploreScreen";
 import { SavedScreen } from "../Pages/PWA/Screens/SavedScreen";
 import { ProfileScreen } from "../Pages/PWA/Screens/ProfileScreen";
@@ -118,7 +119,7 @@ const router = createBrowserRouter([
           },
           {
             path: "/ummah",
-            element: <HomeScreen category="Community" />,
+            element: <UmmahScreen />,
           },
           {
             path: "/goodness",
