@@ -35,9 +35,10 @@ function getBadgeRef(item: FeedItem): string {
 
 interface HomeScreenProps {
   category?: string;
+  excludeCategory?: string;
 }
 
-export const HomeScreen = ({ category }: HomeScreenProps) => {
+export const HomeScreen = ({ category, excludeCategory }: HomeScreenProps) => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [items, setItems] = useState<FeedItem[]>([]);
@@ -49,7 +50,9 @@ export const HomeScreen = ({ category }: HomeScreenProps) => {
   const [showReadDeck, setShowReadDeck] = useState(false);
   const [ummahDismissed, setUmmahDismissed] = useState<boolean>(() => isUmmahMessageDismissed());
   const [activeReader, setActiveReader] = useState<FeedItem | null>(null);
-  const isUmmah = category?.trim().toLowerCase() === "community";
+  const isUmmah =
+    category?.trim().toLowerCase() === "community" ||
+    excludeCategory?.trim().toLowerCase() === "quran";
 
   // Load user's saved card IDs from DB when authenticated
   useEffect(() => {
@@ -103,7 +106,11 @@ export const HomeScreen = ({ category }: HomeScreenProps) => {
       .get<{ success: boolean; data?: { items?: FeedItem[] } }>(endpoint)
       .then(({ data }) => {
         if (cancelled) return;
-        const list = Array.isArray(data?.data?.items) ? data.data.items : [];
+        const rawList = Array.isArray(data?.data?.items) ? data.data.items : [];
+        const excluded = excludeCategory?.trim().toLowerCase();
+        const list = excluded
+          ? rawList.filter((it) => it.category.trim().toLowerCase() !== excluded)
+          : rawList;
         setItems(list);
       })
       .catch(() => {
@@ -116,7 +123,7 @@ export const HomeScreen = ({ category }: HomeScreenProps) => {
     return () => {
       cancelled = true;
     };
-  }, [category]);
+  }, [category, excludeCategory]);
 
   const hasChapterJump = Boolean(
     Number(searchParams.get("chapter")) && Number(searchParams.get("verse"))

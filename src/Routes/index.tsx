@@ -138,11 +138,11 @@ const router = createBrowserRouter([
         children: [
           {
             path: "/home",
-            element: <HomeScreen />,
+            element: <HomeScreen category="Quran" />,
           },
           {
             path: "/ummah",
-            element: <HomeScreen category="Community" />,
+            element: <HomeScreen excludeCategory="Quran" />,
           },
           {
             path: "/goodness",
