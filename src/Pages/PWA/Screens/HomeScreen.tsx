@@ -59,6 +59,41 @@ export const HomeScreen = ({ category }: HomeScreenProps) => {
     setUmmahIntroOpen(isUmmah);
   }, [isUmmah]);
 
+  // Load user's saved card IDs from DB when authenticated
+  useEffect(() => {
+    if (!localStorage.getItem("token")) return;
+    let cancelled = false;
+    api
+      .get<{ success: boolean; data?: { ids?: string[] } }>("/v1/saved")
+      .then(({ data }) => {
+        if (cancelled || !Array.isArray(data?.data?.ids)) return;
+        const map: Record<string, boolean> = {};
+        for (const id of data.data.ids) map[id] = true;
+        setSavedIds(map);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const toggleSave = async (contentId: string) => {
+    const prev = Boolean(savedIds[contentId]);
+    setSavedIds((cur) => ({ ...cur, [contentId]: !prev }));
+
+    if (!localStorage.getItem("token")) return;
+    try {
+      const { data } = await api.post<{ success: boolean; data?: { saved?: boolean } }>(
+        `/v1/saved/${encodeURIComponent(contentId)}`
+      );
+      if (typeof data?.data?.saved === "boolean") {
+        setSavedIds((cur) => ({ ...cur, [contentId]: data.data!.saved! }));
+      }
+    } catch {
+      setSavedIds((cur) => ({ ...cur, [contentId]: prev }));
+    }
+  };
+
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
@@ -133,6 +168,7 @@ export const HomeScreen = ({ category }: HomeScreenProps) => {
         <div className="mf-deck-done">
           <p className="mf-done-text">Loading cards...</p>
         </div>
+        <UmmahIntroModal open={ummahIntroOpen} onClose={() => setUmmahIntroOpen(false)} />
       </section>
     );
   }
@@ -141,8 +177,20 @@ export const HomeScreen = ({ category }: HomeScreenProps) => {
     return (
       <section className="home-screen">
         <div className="mf-deck-done">
-          <p className="mf-done-text">{error || "No cards published yet."}</p>
+          <p className="mf-done-text">
+            {error || (isUmmah ? "No Ummah stories published yet." : "No cards published yet.")}
+          </p>
+          {isUmmah && (
+            <button
+              type="button"
+              className="mf-restart-btn"
+              onClick={() => setUmmahIntroOpen(true)}
+            >
+              <span>Read Ummah Message</span>
+            </button>
+          )}
         </div>
+        <UmmahIntroModal open={ummahIntroOpen} onClose={() => setUmmahIntroOpen(false)} />
       </section>
     );
   }
@@ -247,9 +295,7 @@ export const HomeScreen = ({ category }: HomeScreenProps) => {
                         type="button"
                         className={`mf-icon-btn ${isSaved ? "is-active" : ""}`}
                         aria-label={isSaved ? "Saved" : "Save"}
-                        onClick={() =>
-                          setSavedIds((prev) => ({ ...prev, [item.id]: !prev[item.id] }))
-                        }
+                        onClick={() => void toggleSave(item.id)}
                       >
                         <Bookmark size={14} fill={isSaved ? "currentColor" : "none"} />
                       </button>
@@ -283,9 +329,7 @@ export const HomeScreen = ({ category }: HomeScreenProps) => {
         <QuranReaderModal
           item={activeReader}
           saved={Boolean(savedIds[activeReader.id])}
-          onToggleSave={() =>
-            setSavedIds((prev) => ({ ...prev, [activeReader.id]: !prev[activeReader.id] }))
-          }
+          onToggleSave={() => void toggleSave(activeReader.id)}
           onShare={() => handleShare(activeReader)}
           onClose={() => setActiveReader(null)}
         />
