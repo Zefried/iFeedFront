@@ -117,33 +117,36 @@ export const HomeScreen = ({ category, excludeCategories }: HomeScreenProps) => 
 
   const jumpChapter = Number(searchParams.get("chapter"));
   const jumpVerse = Number(searchParams.get("verse"));
-  const jumpTargetId = useMemo(() => {
-    if (!jumpChapter || !jumpVerse) return null;
+  const jumpStartIndex = useMemo(() => {
+    if (!jumpChapter || !jumpVerse || items.length === 0) return -1;
     const targetRef = `${jumpChapter}:${jumpVerse}`;
-    const found = items.find((it) => {
+    const exact = items.findIndex((it) => {
       if (it.metadata?.verse_ref?.trim() === targetRef) return true;
       return (
         Number(it.metadata?.chapter) === jumpChapter &&
         Number(it.metadata?.ayah) === jumpVerse
       );
     });
-    return found?.id ?? null;
+    if (exact !== -1) return exact;
+    return items.findIndex((it) => {
+      const ch = Number(it.metadata?.chapter);
+      const ay = Number(it.metadata?.ayah);
+      return ch === jumpChapter && ay >= jumpVerse;
+    });
   }, [items, jumpChapter, jumpVerse]);
 
   const displayItems = useMemo(() => {
+    if (jumpStartIndex !== -1) {
+      return items.slice(jumpStartIndex);
+    }
     const unread = showReadDeck
       ? items
-      : items.filter(
-          (it) =>
-            !readIds.has(it.id) ||
-            it.id === activeReader?.id ||
-            it.id === jumpTargetId
-        );
+      : items.filter((it) => !readIds.has(it.id) || it.id === activeReader?.id);
     if (isUmmah && !ummahDismissed) {
       return [UMMAH_PINNED_ITEM, ...unread];
     }
     return unread;
-  }, [isUmmah, ummahDismissed, items, readIds, showReadDeck, activeReader?.id, jumpTargetId]);
+  }, [isUmmah, ummahDismissed, items, readIds, showReadDeck, activeReader?.id, jumpStartIndex]);
 
   const openReader = (item: FeedItem) => {
     if (item.label === UMMAH_MESSAGE_LABEL) return;
@@ -186,22 +189,12 @@ export const HomeScreen = ({ category, excludeCategories }: HomeScreenProps) => 
     setIndex(0);
   };
 
-  // Jump to selected chapter/verse from FindMore modal
+  // Reset deck pointer to start whenever FindMore selects a new chapter/verse
   useEffect(() => {
-    if (displayItems.length === 0) return;
-    const ch = Number(searchParams.get("chapter"));
-    const vs = Number(searchParams.get("verse"));
-    if (!ch || !vs) return;
-
-    const targetRef = `${ch}:${vs}`;
-    const foundIdx = displayItems.findIndex((it) => {
-      if (it.metadata?.verse_ref?.trim() === targetRef) return true;
-      return Number(it.metadata?.chapter) === ch && Number(it.metadata?.ayah) === vs;
-    });
-    if (foundIdx !== -1) {
-      setIndex(foundIdx);
+    if (jumpStartIndex !== -1) {
+      setIndex(0);
     }
-  }, [searchParams, displayItems]);
+  }, [jumpChapter, jumpVerse, jumpStartIndex]);
 
   const currentItem = displayItems[index] || null;
 
