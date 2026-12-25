@@ -10,6 +10,7 @@ import {
   LogOut,
   Mail,
   MapPin,
+  Phone,
   Send,
   User,
 } from "lucide-react";
@@ -53,6 +54,17 @@ export const ProfileScreen = () => {
   const initialLoc = location
     ? [location.city, location.state, location.country].filter(Boolean).join(", ")
     : "";
+
+  const savedPhone = (() => {
+    const direct = localStorage.getItem(PHONE_KEY);
+    if (direct) return direct;
+    try {
+      const u = JSON.parse(localStorage.getItem("user") || "{}") as { phone?: string };
+      return u.phone || "";
+    } catch {
+      return "";
+    }
+  })();
 
   const [profile, setProfile] = useState<StoredProfile>(() => readProfile(initialLoc));
   const [newPassword, setNewPassword] = useState("");
@@ -149,6 +161,20 @@ export const ProfileScreen = () => {
               placeholder="Your name"
               value={profile.name}
               onChange={(e) => setProfile((p) => ({ ...p, name: e.target.value }))}
+            />
+          </div>
+
+          <div className="pf-field">
+            <label className="pf-label" htmlFor="pf-phone">
+              <Phone size={14} />
+              <span>Phone</span>
+            </label>
+            <input
+              id="pf-phone"
+              type="text"
+              className="pf-input pf-input-readonly"
+              value={savedPhone || "Not linked"}
+              readOnly
             />
           </div>
 
