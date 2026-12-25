@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Clock, Trash2 } from "lucide-react";
 import api from "../../../api/axios";
 import {
@@ -23,10 +23,32 @@ function formatReadTime(timestamp: number): string {
   return new Date(timestamp).toLocaleDateString();
 }
 
+const HISTORY_PAGE_SIZE = 15;
+
 export const HistoryScreen = () => {
   const [entries, setEntries] = useState<HistoryEntry[]>(() => loadReadHistory());
+  const [visibleCount, setVisibleCount] = useState(HISTORY_PAGE_SIZE);
   const [savedIds, setSavedIds] = useState<Record<string, boolean>>({});
   const [activeReader, setActiveReader] = useState<FeedItem | null>(null);
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
+
+  const visibleEntries = entries.slice(0, visibleCount);
+  const hasMore = visibleCount < entries.length;
+
+  useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el || !hasMore) return;
+    const observer = new IntersectionObserver(
+      (items) => {
+        if (items[0]?.isIntersecting) {
+          setVisibleCount((cur) => Math.min(cur + HISTORY_PAGE_SIZE, entries.length));
+        }
+      },
+      { rootMargin: "120px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [hasMore, entries.length]);
 
   useEffect(() => {
     setEntries(loadReadHistory());
@@ -109,7 +131,7 @@ export const HistoryScreen = () => {
         </div>
       ) : (
         <div className="hist-list">
-          {entries.map(({ item, readAt, action }) => (
+          {visibleEntries.map(({ item, readAt, action }) => (
             <article key={item.id} className="hist-item-card">
               <div className="hist-item-body" onClick={() => setActiveReader(item)}>
                 <div className="hist-item-meta">
@@ -140,6 +162,7 @@ export const HistoryScreen = () => {
               </button>
             </article>
           ))}
+          {hasMore && <div ref={sentinelRef} style={{ height: 1 }} aria-hidden="true" />}
         </div>
       )}
 
