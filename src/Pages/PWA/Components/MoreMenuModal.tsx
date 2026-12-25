@@ -3,12 +3,14 @@ import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import {
   BarChart3,
+  Bell,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
   Download,
   LogOut,
   Moon,
+  RefreshCw,
   Shield,
   Sun,
   User,
@@ -228,6 +230,28 @@ export const MoreMenuModal: React.FC<MoreMenuModalProps> = ({ open, onClose }) =
             >
               <span className="mm-row-icon"><User size={17} /></span>
               <span className="mm-row-text">Profile</span>
+              <ChevronRight size={17} className="mm-row-arrow" />
+            </button>
+
+            <button type="button" className="mm-row" onClick={() => window.location.reload()}>
+              <span className="mm-row-icon"><RefreshCw size={17} /></span>
+              <span className="mm-row-text">Refresh Feed</span>
+              <ChevronRight size={17} className="mm-row-arrow" />
+            </button>
+
+            <button
+              type="button"
+              className="mm-row"
+              onClick={() => {
+                onClose();
+                navigate("/ummah");
+              }}
+            >
+              <span className="mm-row-icon"><Bell size={17} /></span>
+              <div className="mm-row-col">
+                <span className="mm-row-text">Notifications</span>
+                <span className="mm-row-hint">Daily reminders coming soon</span>
+              </div>
               <ChevronRight size={17} className="mm-row-arrow" />
             </button>
 

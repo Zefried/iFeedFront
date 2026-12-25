@@ -19,7 +19,7 @@
   align-items: center;
   gap: 8px;
   text-decoration: none;
-  color: #080d33;
+  color: #060b2e;
 }
 
 .pwa-brand-slashes {
@@ -33,7 +33,7 @@
   width: 5px;
   height: 20px;
   border-radius: 2px;
-  background: #080d33;
+  background: #060b2e;
   transform: skewX(-24deg);
 }
 
@@ -44,54 +44,29 @@
   line-height: 1;
 }
 
-.pwa-topbar-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.pwa-tb-btn {
-  position: relative;
-  width: 36px;
+.pwa-findmore-btn {
   height: 36px;
-  border: none;
+  padding: 0 14px;
+  border: 1px solid rgba(6, 11, 46, 0.12);
   border-radius: 999px;
-  background: transparent;
-  color: #111827;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  text-decoration: none;
-  transition: background 0.15s ease;
-}
-
-.pwa-tb-btn:hover {
-  background: rgba(8, 13, 51, 0.06);
-}
-
-.pwa-tb-dot {
-  position: absolute;
-  top: 7px;
-  right: 7px;
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  background: #f59e0b;
-  border: 1.5px solid #f6f8fc;
-}
-
-.pwa-tb-avatar {
-  width: 38px;
-  height: 38px;
-  margin-left: 2px;
-  border-radius: 999px;
-  border: 1px solid rgba(15, 23, 42, 0.1);
   background: #ffffff;
-  color: #111827;
+  color: #060b2e;
+  font-size: 13px;
+  font-weight: 700;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  text-decoration: none;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  gap: 7px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(6, 11, 46, 0.06);
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.pwa-findmore-btn:hover {
+  background: #eef0f6;
+}
+
+html.dark .pwa-findmore-btn {
+  background: #161922;
+  color: #f8fafc;
+  border-color: rgba(255, 255, 255, 0.14);
 }

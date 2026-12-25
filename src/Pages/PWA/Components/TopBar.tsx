@@ -1,42 +1,46 @@
-import { Link } from "react-router-dom";
-import { Bell, RefreshCw, User } from "lucide-react";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { BookOpen } from "lucide-react";
+import { FindmoreModal } from "./FindmoreModal";
 import "./TopBar.css";
 
-interface TopBarProps {
-  onRefresh?: () => void;
-}
+export const TopBar = () => {
+  const [finderOpen, setFinderOpen] = useState(false);
+  const navigate = useNavigate();
 
-export const TopBar = ({ onRefresh }: TopBarProps) => {
   return (
-    <header className="pwa-topbar">
-      <Link to="/home" className="pwa-brand" aria-label="iFeed Home">
-        <span className="pwa-brand-slashes" aria-hidden="true">
-          <span />
-          <span />
-        </span>
-        <span className="pwa-brand-word">iFeed</span>
-      </Link>
+    <>
+      <header className="pwa-topbar">
+        <Link to="/home" className="pwa-brand" aria-label="iFeed Home">
+          <span className="pwa-brand-slashes" aria-hidden="true">
+            <span />
+            <span />
+          </span>
+          <span className="pwa-brand-word">iFeed</span>
+        </Link>
 
-      <div className="pwa-topbar-actions">
         <button
           type="button"
-          className="pwa-tb-btn"
-          aria-label="Refresh"
-          onClick={() => (onRefresh ? onRefresh() : window.location.reload())}
+          className="pwa-findmore-btn"
+          onClick={() => setFinderOpen(true)}
+          aria-label="FindMore"
         >
-          <RefreshCw size={19} strokeWidth={1.9} />
+          <BookOpen size={15} strokeWidth={2.1} />
+          <span>FindMore</span>
         </button>
+      </header>
 
-        <button type="button" className="pwa-tb-btn pwa-tb-bell" aria-label="Notifications">
-          <Bell size={19} strokeWidth={1.9} />
-          <span className="pwa-tb-dot" aria-hidden="true" />
-        </button>
-
-        <Link to="/profile" className="pwa-tb-avatar" aria-label="Profile">
-          <User size={19} strokeWidth={1.9} />
-        </Link>
-      </div>
-    </header>
+      <FindmoreModal
+        open={finderOpen}
+        onClose={() => setFinderOpen(false)}
+        onSelectVerse={({ chapter, surah, verse }) => {
+          navigate(`/home?chapter=${chapter}&verse=${verse}&surah=${encodeURIComponent(surah)}`);
+        }}
+        onSelectUmmah={() => {
+          navigate("/ummah");
+        }}
+      />
+    </>
   );
 };
 

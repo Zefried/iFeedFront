@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { ChevronLeft, Search, X } from "lucide-react";
+import { BookOpen, ChevronLeft, HeartHandshake, Search, X } from "lucide-react";
 import { SURAHS, type SurahMeta } from "../utils/surahs";
 import { useModalHistory } from "../hooks/useModalHistory";
 import "./FindmoreModal.css";
@@ -9,45 +9,46 @@ interface FindmoreModalProps {
   open: boolean;
   onClose: () => void;
   onSelectVerse: (selection: { chapter: number; surah: string; verse: number }) => void;
+  onSelectUmmah: () => void;
 }
+
+type FinderTab = "quran" | "ummah";
 
 export const FindmoreModal: React.FC<FindmoreModalProps> = ({
   open,
   onClose,
   onSelectVerse,
+  onSelectUmmah,
 }) => {
+  const [tab, setTab] = useState<FinderTab>("quran");
   const [query, setQuery] = useState("");
   const [selectedSurah, setSelectedSurah] = useState<SurahMeta | null>(null);
 
-  useModalHistory(open, () => {
+  const resetAndClose = () => {
     setSelectedSurah(null);
     setQuery("");
+    setTab("quran");
     onClose();
-  }, "findmore");
+  };
+
+  useModalHistory(open, resetAndClose, "findmore");
 
   const filteredSurahs = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return SURAHS;
     return SURAHS.filter(
-      (s) =>
-        s.name.toLowerCase().includes(q) || String(s.number).includes(q)
+      (s) => s.name.toLowerCase().includes(q) || String(s.number).includes(q)
     );
   }, [query]);
 
   if (!open) return null;
 
-  const handleClose = () => {
-    setSelectedSurah(null);
-    setQuery("");
-    onClose();
-  };
-
   return createPortal(
-    <div className="fm-backdrop" onClick={handleClose}>
+    <div className="fm-backdrop" onClick={resetAndClose}>
       <div className="fm-sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
         <div className="fm-header">
           <div className="fm-header-left">
-            {selectedSurah && (
+            {tab === "quran" && selectedSurah && (
               <button
                 type="button"
                 className="fm-back-btn"
@@ -58,16 +59,61 @@ export const FindmoreModal: React.FC<FindmoreModalProps> = ({
               </button>
             )}
             <h2 className="fm-title">
-              {selectedSurah ? `${selectedSurah.number}. ${selectedSurah.name}` : "Select Chapter"}
+              {tab === "ummah"
+                ? "Ummah"
+                : selectedSurah
+                  ? `${selectedSurah.number}. ${selectedSurah.name}`
+                  : "FindMore"}
             </h2>
           </div>
 
-          <button type="button" className="fm-close-btn" aria-label="Close" onClick={handleClose}>
+          <button type="button" className="fm-close-btn" aria-label="Close" onClick={resetAndClose}>
             <X size={18} />
           </button>
         </div>
 
-        {!selectedSurah ? (
+        <div className="fm-tabs" role="tablist" aria-label="Content sections">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "quran"}
+            className={`fm-tab ${tab === "quran" ? "is-active" : ""}`}
+            onClick={() => setTab("quran")}
+          >
+            <BookOpen size={14} />
+            <span>Quran</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "ummah"}
+            className={`fm-tab ${tab === "ummah" ? "is-active" : ""}`}
+            onClick={() => setTab("ummah")}
+          >
+            <HeartHandshake size={14} />
+            <span>Ummah</span>
+          </button>
+        </div>
+
+        {tab === "ummah" ? (
+          <div className="fm-ummah-box">
+            <p className="fm-ummah-copy">
+              Positive impact, humanitarian drives, innovators, and verified milestones from the
+              global Muslim community.
+            </p>
+            <button
+              type="button"
+              className="fm-ummah-btn"
+              onClick={() => {
+                onSelectUmmah();
+                resetAndClose();
+              }}
+            >
+              <HeartHandshake size={16} />
+              <span>Open Ummah Feed</span>
+            </button>
+          </div>
+        ) : !selectedSurah ? (
           <>
             <div className="fm-search-wrap">
               <Search size={15} className="fm-search-icon" />
@@ -114,7 +160,7 @@ export const FindmoreModal: React.FC<FindmoreModalProps> = ({
                       surah: selectedSurah.name,
                       verse: verseNum,
                     });
-                    handleClose();
+                    resetAndClose();
                   }}
                 >
                   {verseNum}

@@ -39,7 +39,11 @@ function getBadgeRef(item: FeedItem): { surah: string; ref: string } {
   return { surah, ref: item.label || surah };
 }
 
-export const HomeScreen = () => {
+interface HomeScreenProps {
+  category?: string;
+}
+
+export const HomeScreen = ({ category }: HomeScreenProps) => {
   const [searchParams] = useSearchParams();
   const [items, setItems] = useState<FeedItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -52,9 +56,14 @@ export const HomeScreen = () => {
     let cancelled = false;
     setLoading(true);
     setError("");
+    setIndex(0);
+
+    const endpoint = category
+      ? `/v1/feed?category=${encodeURIComponent(category)}`
+      : "/v1/feed";
 
     api
-      .get<{ success: boolean; data?: { items?: FeedItem[] } }>("/v1/feed")
+      .get<{ success: boolean; data?: { items?: FeedItem[] } }>(endpoint)
       .then(({ data }) => {
         if (cancelled) return;
         const list = Array.isArray(data?.data?.items) ? data.data.items : [];
@@ -70,7 +79,7 @@ export const HomeScreen = () => {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [category]);
 
   // Jump to selected chapter/verse from FindMore modal
   useEffect(() => {

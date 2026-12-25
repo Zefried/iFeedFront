@@ -1,14 +1,11 @@
 import { useState } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
-import { BookOpen, Bookmark, Home, LayoutGrid, Sprout } from "lucide-react";
-import { FindmoreModal } from "./FindmoreModal";
+import { NavLink } from "react-router-dom";
+import { Bookmark, HeartHandshake, Home, LayoutGrid } from "lucide-react";
 import { MoreMenuModal } from "./MoreMenuModal";
 import "./BottomBar.css";
 
 export const BottomBar = () => {
-  const [finderOpen, setFinderOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
-  const navigate = useNavigate();
 
   return (
     <>
@@ -22,23 +19,12 @@ export const BottomBar = () => {
         </NavLink>
 
         <NavLink
-          to="/goodness"
+          to="/ummah"
           className={({ isActive }) => `pwa-nav-item ${isActive ? "is-active" : ""}`}
         >
-          <Sprout size={20} strokeWidth={2} />
-          <span className="pwa-nav-label">Goodness</span>
+          <HeartHandshake size={20} strokeWidth={2} />
+          <span className="pwa-nav-label">Ummah</span>
         </NavLink>
-
-        <button
-          type="button"
-          className={`pwa-nav-center ${finderOpen ? "is-active" : ""}`}
-          onClick={() => setFinderOpen(true)}
-        >
-          <span className="pwa-nav-center-icon" aria-hidden="true">
-            <BookOpen size={16} strokeWidth={2.2} />
-          </span>
-          <span className="pwa-nav-center-label">FindMore</span>
-        </button>
 
         <NavLink
           to="/saved"
@@ -57,14 +43,6 @@ export const BottomBar = () => {
           <span className="pwa-nav-label">More</span>
         </button>
       </nav>
-
-      <FindmoreModal
-        open={finderOpen}
-        onClose={() => setFinderOpen(false)}
-        onSelectVerse={({ chapter, surah, verse }) => {
-          navigate(`/home?chapter=${chapter}&verse=${verse}&surah=${encodeURIComponent(surah)}`);
-        }}
-      />
 
       <MoreMenuModal open={moreOpen} onClose={() => setMoreOpen(false)} />
     </>

@@ -117,8 +117,12 @@ const router = createBrowserRouter([
             element: <HomeScreen />,
           },
           {
+            path: "/ummah",
+            element: <HomeScreen category="Community" />,
+          },
+          {
             path: "/goodness",
-            element: <ExploreScreen />,
+            element: <Navigate to="/ummah" replace />,
           },
           {
             path: "/explore",
