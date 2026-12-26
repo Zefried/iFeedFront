@@ -264,7 +264,7 @@ export const MoreMenuModal: React.FC<MoreMenuModalProps> = ({ open, onClose }) =
                 window.setTimeout(() => setFinderOpen(true), 80);
               }}
             >
-              <span className="mm-row-icon"><BookOpen size={17} /></span>
+              <span className="mm-row-icon is-purple"><BookOpen size={17} /></span>
               <div className="mm-row-col">
                 <span className="mm-row-text">FindMore</span>
                 <span className="mm-row-hint">Jump to any chapter or verse</span>
@@ -293,15 +293,23 @@ export const MoreMenuModal: React.FC<MoreMenuModalProps> = ({ open, onClose }) =
             <button
               type="button"
               className="mm-row"
-              onClick={() => {
+              onClick={async () => {
                 try {
                   localStorage.removeItem("ifeed_last_quran_pos_v1");
                   localStorage.removeItem("ifeed_read_history_v1");
+                  if ("caches" in window) {
+                    const keys = await caches.keys();
+                    await Promise.all(keys.map((k) => caches.delete(k)));
+                  }
+                  if ("serviceWorker" in navigator) {
+                    const regs = await navigator.serviceWorker.getRegistrations();
+                    await Promise.all(regs.map((r) => r.update()));
+                  }
                 } catch {
-                  // Ignore storage errors
+                  // Ignore storage/cache errors
                 }
                 onClose();
-                window.location.assign("/home");
+                window.location.replace(`/home?v=${Date.now()}`);
               }}
             >
               <span className="mm-row-icon"><RefreshCw size={17} /></span>
