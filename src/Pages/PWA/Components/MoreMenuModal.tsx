@@ -215,29 +215,47 @@ export const MoreMenuModal: React.FC<MoreMenuModalProps> = ({ open, onClose }) =
             </section>
           )}
 
-          {/* Admin Analytics (only for admin role) */}
+          {/* Admin Analytics & Study Admin (only for admin role) */}
           {isAdmin && (
-            <section className="mm-admin-card">
-              <div className="mm-admin-left">
-                <span className="mm-admin-icon">
-                  <Shield size={16} />
-                </span>
-                <div>
-                  <span className="mm-admin-label">Admin Analytics</span>
-                  <span className="mm-admin-sub">Users &amp; PWA installs</span>
+            <>
+              <section className="mm-admin-card">
+                <div className="mm-admin-left">
+                  <span className="mm-admin-icon">
+                    <Shield size={16} />
+                  </span>
+                  <div>
+                    <span className="mm-admin-label">Admin Analytics</span>
+                    <span className="mm-admin-sub">Users &amp; PWA installs</span>
+                  </div>
                 </div>
-              </div>
-              <div className="mm-admin-stats">
-                <span className="mm-admin-count" title="Total Users">
-                  <Users size={13} />
-                  <span>{totalUsers !== null ? totalUsers : "—"}</span>
-                </span>
-                <span className="mm-admin-count is-pwa" title="PWA Installed">
-                  <Download size={13} />
-                  <span>{totalPwaInstalled !== null ? totalPwaInstalled : "—"}</span>
-                </span>
-              </div>
-            </section>
+                <div className="mm-admin-stats">
+                  <span className="mm-admin-count" title="Total Users">
+                    <Users size={13} />
+                    <span>{totalUsers !== null ? totalUsers : "—"}</span>
+                  </span>
+                  <span className="mm-admin-count is-pwa" title="PWA Installed">
+                    <Download size={13} />
+                    <span>{totalPwaInstalled !== null ? totalPwaInstalled : "—"}</span>
+                  </span>
+                </div>
+              </section>
+
+              <button
+                type="button"
+                className="mm-row"
+                onClick={() => {
+                  onClose();
+                  navigate("/study-admin");
+                }}
+              >
+                <span className="mm-row-icon is-purple"><Shield size={17} /></span>
+                <div className="mm-row-col">
+                  <span className="mm-row-text">Study Admin Panel</span>
+                  <span className="mm-row-hint">Chapters, topics, skills, notes &amp; problems</span>
+                </div>
+                <ChevronRight size={17} className="mm-row-arrow" />
+              </button>
+            </>
           )}
 
           {/* Menu Rows */}

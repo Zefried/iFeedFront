@@ -25,6 +25,9 @@ const HistoryScreen = lazy(() =>
 const ProfileScreen = lazy(() =>
   import("../Pages/PWA/Screens/ProfileScreen").then((m) => ({ default: m.ProfileScreen }))
 );
+const StudyAdminScreen = lazy(() =>
+  import("../Pages/PWA/Screens/StudyAdminScreen").then((m) => ({ default: m.StudyAdminScreen }))
+);
 
 const LazyFallback = () => (
   <div style={{ padding: "36px 20px", textAlign: "center", fontSize: "13px", color: "#64748b" }}>
@@ -176,6 +179,16 @@ const router = createBrowserRouter([
               <Suspense fallback={<LazyFallback />}>
                 <ProfileScreen />
               </Suspense>
+            ),
+          },
+          {
+            path: "/study-admin",
+            element: (
+              <ProtectedRoute allowedRoles={["admin"]}>
+                <Suspense fallback={<LazyFallback />}>
+                  <StudyAdminScreen />
+                </Suspense>
+              </ProtectedRoute>
             ),
           },
         ],
