@@ -355,25 +355,23 @@ export const MoreMenuModal: React.FC<MoreMenuModalProps> = ({ open, onClose }) =
                     <ChevronRight size={17} className="mm-row-arrow" />
                   </button>
 
-                  {isAdmin && (
-                    <button
-                      type="button"
-                      className="mm-row"
-                      onClick={() => {
-                        handleClose();
-                        navigate("/study-admin");
-                      }}
-                    >
-                      <span className="mm-row-icon is-purple">
-                        <GraduationCap size={18} />
-                      </span>
-                      <div className="mm-row-col">
-                        <span className="mm-row-text">Study</span>
-                        <span className="mm-row-hint">Subjects, notes &amp; practice problems</span>
-                      </div>
-                      <ChevronRight size={17} className="mm-row-arrow" />
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    className="mm-row"
+                    onClick={() => {
+                      handleClose();
+                      navigate("/study-admin");
+                    }}
+                  >
+                    <span className="mm-row-icon is-purple">
+                      <GraduationCap size={18} />
+                    </span>
+                    <div className="mm-row-col">
+                      <span className="mm-row-text">Study Hub</span>
+                      <span className="mm-row-hint">Subjects, notes &amp; practice problems</span>
+                    </div>
+                    <ChevronRight size={17} className="mm-row-arrow" />
+                  </button>
 
                   <button type="button" className="mm-row" onClick={toggleDarkMode}>
                     <span className="mm-row-icon">

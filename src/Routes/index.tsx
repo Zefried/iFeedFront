@@ -184,11 +184,9 @@ const router = createBrowserRouter([
           {
             path: "/study-admin",
             element: (
-              <ProtectedRoute allowedRoles={["admin"]}>
-                <Suspense fallback={<LazyFallback />}>
-                  <StudyAdminScreen />
-                </Suspense>
-              </ProtectedRoute>
+              <Suspense fallback={<LazyFallback />}>
+                <StudyAdminScreen />
+              </Suspense>
             ),
           },
         ],
