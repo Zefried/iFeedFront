@@ -420,3 +420,107 @@ html.dark .mm-admin-sub { color: #c4b5fd; }
     align-items: center;
   }
 }
+
+/* 7-day Study Recycle Bin inside Settings (Admin only) */
+.mm-recycle-card {
+  margin-top: -2px;
+  margin-bottom: 8px;
+  padding: 12px;
+  border-radius: 16px;
+  background: #f8fafc;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mm-recycle-empty {
+  margin: 0;
+  font-size: 12.5px;
+  color: #64748b;
+  text-align: center;
+  padding: 6px 0;
+}
+
+.mm-recycle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+.mm-recycle-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mm-recycle-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #060b2e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mm-recycle-meta {
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+  text-transform: capitalize;
+}
+
+.mm-recycle-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.mm-recycle-btn {
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.mm-recycle-btn.is-restore {
+  background: rgba(16, 185, 129, 0.14);
+  color: #059669;
+}
+
+.mm-recycle-btn.is-del {
+  background: rgba(220, 38, 38, 0.1);
+  color: #dc2626;
+}
+
+.mm-recycle-clear-btn {
+  height: 36px;
+  border: none;
+  border-radius: 10px;
+  background: rgba(220, 38, 38, 0.1);
+  color: #dc2626;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mm-recycle-clear-btn:hover {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+html.dark .mm-recycle-card { background: #0f1117; border-color: rgba(255, 255, 255, 0.1); }
+html.dark .mm-recycle-row { background: #181b24; border-color: rgba(255, 255, 255, 0.08); }
+html.dark .mm-recycle-title { color: #f8fafc; }

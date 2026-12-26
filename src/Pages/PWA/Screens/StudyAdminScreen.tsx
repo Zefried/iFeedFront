@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import api from "../../../api/axios";
 import { useModalHistory } from "../hooks/useModalHistory";
+import { moveToRecycleBin, type RecycleItemType } from "../hooks/useStudyRecycleBin";
 import "./StudyAdminScreen.css";
 
 interface StudyProblem {
@@ -153,10 +154,26 @@ export const StudyAdminScreen: React.FC = () => {
     }
   };
 
-  const handleDelete = async (endpoint: string) => {
+  const handleDelete = async (
+    endpoint: string,
+    info: {
+      id: string;
+      type: RecycleItemType;
+      title: string;
+      parentId?: string | null;
+      payload: Record<string, unknown>;
+    }
+  ) => {
     if (busy) return;
+    const confirmed = window.confirm(
+      `Delete "${info.title}"?\n\nIt will be moved to the Recycle Bin in Settings for 7 days.`
+    );
+    if (!confirmed) return;
+
     setBusy(true);
+    setError("");
     try {
+      moveToRecycleBin(info);
       await api.delete(endpoint);
       await loadSubjects();
     } catch (err: any) {
@@ -499,7 +516,18 @@ export const StudyAdminScreen: React.FC = () => {
                         className="sa-del-btn"
                         aria-label="Delete problem"
                         onClick={() =>
-                          void handleDelete(`/v1/study/problems/${encodeURIComponent(p.id)}`)
+                          void handleDelete(`/v1/study/problems/${encodeURIComponent(p.id)}`, {
+                            id: p.id,
+                            type: "problem",
+                            title: p.question.slice(0, 80),
+                            parentId: activeSkill.id,
+                            payload: {
+                              skillId: activeSkill.id,
+                              question: p.question,
+                              answer: p.answer,
+                              difficulty: p.difficulty,
+                            },
+                          })
                         }
                       >
                         <Trash2 size={14} />
@@ -566,7 +594,18 @@ export const StudyAdminScreen: React.FC = () => {
                       className="sa-del-btn"
                       aria-label="Delete skill"
                       onClick={() =>
-                        void handleDelete(`/v1/study/skills/${encodeURIComponent(skill.id)}`)
+                        void handleDelete(`/v1/study/skills/${encodeURIComponent(skill.id)}`, {
+                          id: skill.id,
+                          type: "skill",
+                          title: skill.title,
+                          parentId: activeChapter.id,
+                          payload: {
+                            chapterId: activeChapter.id,
+                            title: skill.title,
+                            notes: skill.notes,
+                            problems: skill.problems,
+                          },
+                        })
                       }
                     >
                       <Trash2 size={14} />
@@ -638,7 +677,18 @@ export const StudyAdminScreen: React.FC = () => {
                       className="sa-del-btn"
                       aria-label="Delete chapter"
                       onClick={() =>
-                        void handleDelete(`/v1/study/chapters/${encodeURIComponent(chapter.id)}`)
+                        void handleDelete(`/v1/study/chapters/${encodeURIComponent(chapter.id)}`, {
+                          id: chapter.id,
+                          type: "chapter",
+                          title: chapter.title,
+                          parentId: activeSubject.id,
+                          payload: {
+                            subjectId: activeSubject.id,
+                            title: chapter.title,
+                            description: chapter.description,
+                            skills: chapter.skills,
+                          },
+                        })
                       }
                     >
                       <Trash2 size={14} />
@@ -712,7 +762,16 @@ export const StudyAdminScreen: React.FC = () => {
                       className="sa-del-btn"
                       aria-label="Delete subject"
                       onClick={() =>
-                        void handleDelete(`/v1/study/subjects/${encodeURIComponent(subject.id)}`)
+                        void handleDelete(`/v1/study/subjects/${encodeURIComponent(subject.id)}`, {
+                          id: subject.id,
+                          type: "subject",
+                          title: subject.title,
+                          payload: {
+                            title: subject.title,
+                            description: subject.description,
+                            chapters: subject.chapters,
+                          },
+                        })
                       }
                     >
                       <Trash2 size={14} />

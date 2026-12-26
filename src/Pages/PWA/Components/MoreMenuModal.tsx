@@ -15,9 +15,11 @@ import {
   LogOut,
   Moon,
   RefreshCw,
+  RotateCcw,
   Settings,
   Shield,
   Sun,
+  Trash2,
   User,
   Users,
   X,
@@ -27,6 +29,13 @@ import { useModalHistory } from "../hooks/useModalHistory";
 import { useWeeklyScreenTimeSnapshot } from "../hooks/useWeeklyScreenTime";
 import { usePwaInstall } from "../hooks/usePwaInstall";
 import { loadReadHistory } from "../hooks/useReadingHistory";
+import {
+  emptyRecycleBin,
+  getDaysRemaining,
+  loadRecycleBin,
+  removeFromRecycleBin,
+  type RecycleEntry,
+} from "../hooks/useStudyRecycleBin";
 import { UMMAH_DISMISS_STORAGE_KEY } from "../Templates/UmmahMessageCard";
 import { FindmoreModal } from "./FindmoreModal";
 import "./MoreMenuModal.css";
@@ -55,6 +64,9 @@ export const MoreMenuModal: React.FC<MoreMenuModalProps> = ({ open, onClose }) =
   const [selectedDayKey, setSelectedDayKey] = useState<string | null>(null);
   const [totalUsers, setTotalUsers] = useState<number | null>(null);
   const [totalPwaInstalled, setTotalPwaInstalled] = useState<number | null>(null);
+  const [recycleOpen, setRecycleOpen] = useState(false);
+  const [recycleItems, setRecycleItems] = useState<RecycleEntry[]>([]);
+  const [recycleBusy, setRecycleBusy] = useState(false);
 
   const handleClose = () => {
     setView("main");
@@ -86,6 +98,7 @@ export const MoreMenuModal: React.FC<MoreMenuModalProps> = ({ open, onClose }) =
 
   useEffect(() => {
     if (!open || !isAdmin) return;
+    setRecycleItems(loadRecycleBin());
     let cancelled = false;
     api
       .get<{ success: boolean; data?: { totalUsers?: number; totalPwaInstalled?: number } }>(
@@ -155,6 +168,116 @@ export const MoreMenuModal: React.FC<MoreMenuModalProps> = ({ open, onClose }) =
     }
     handleClose();
     window.location.replace(`/home?v=${Date.now()}`);
+  };
+
+  const handleEmptyRecycleBin = () => {
+    if (recycleItems.length === 0) return;
+    if (!window.confirm("Permanently delete ALL items in the Recycle Bin? This cannot be undone.")) {
+      return;
+    }
+    emptyRecycleBin();
+    setRecycleItems([]);
+  };
+
+  const handleRestoreRecycleItem = async (entry: RecycleEntry) => {
+    if (recycleBusy) return;
+    setRecycleBusy(true);
+    try {
+      const p = entry.payload as any;
+      if (entry.type === "subject") {
+        const { data } = await api.post("/v1/study/subjects", {
+          title: p.title,
+          description: p.description || undefined,
+        });
+        const newSubjectId = data?.data?.subject?.id;
+        if (newSubjectId && Array.isArray(p.chapters)) {
+          for (const ch of p.chapters) {
+            const chRes = await api.post("/v1/study/chapters", {
+              subjectId: newSubjectId,
+              title: ch.title,
+              description: ch.description || undefined,
+            });
+            const newChId = chRes.data?.data?.chapter?.id;
+            if (newChId && Array.isArray(ch.skills)) {
+              for (const sk of ch.skills) {
+                const skRes = await api.post("/v1/study/skills", {
+                  chapterId: newChId,
+                  title: sk.title,
+                  notes: sk.notes || "",
+                });
+                const newSkId = skRes.data?.data?.skill?.id;
+                if (newSkId && Array.isArray(sk.problems)) {
+                  for (const pr of sk.problems) {
+                    await api.post("/v1/study/problems", {
+                      skillId: newSkId,
+                      question: pr.question,
+                      answer: pr.answer || undefined,
+                      difficulty: pr.difficulty || "medium",
+                    });
+                  }
+                }
+              }
+            }
+          }
+        }
+      } else if (entry.type === "chapter") {
+        const chRes = await api.post("/v1/study/chapters", {
+          subjectId: p.subjectId || entry.parentId || undefined,
+          title: p.title,
+          description: p.description || undefined,
+        });
+        const newChId = chRes.data?.data?.chapter?.id;
+        if (newChId && Array.isArray(p.skills)) {
+          for (const sk of p.skills) {
+            const skRes = await api.post("/v1/study/skills", {
+              chapterId: newChId,
+              title: sk.title,
+              notes: sk.notes || "",
+            });
+            const newSkId = skRes.data?.data?.skill?.id;
+            if (newSkId && Array.isArray(sk.problems)) {
+              for (const pr of sk.problems) {
+                await api.post("/v1/study/problems", {
+                  skillId: newSkId,
+                  question: pr.question,
+                  answer: pr.answer || undefined,
+                  difficulty: pr.difficulty || "medium",
+                });
+              }
+            }
+          }
+        }
+      } else if (entry.type === "skill") {
+        const skRes = await api.post("/v1/study/skills", {
+          chapterId: p.chapterId || entry.parentId || undefined,
+          title: p.title,
+          notes: p.notes || "",
+        });
+        const newSkId = skRes.data?.data?.skill?.id;
+        if (newSkId && Array.isArray(p.problems)) {
+          for (const pr of p.problems) {
+            await api.post("/v1/study/problems", {
+              skillId: newSkId,
+              question: pr.question,
+              answer: pr.answer || undefined,
+              difficulty: pr.difficulty || "medium",
+            });
+          }
+        }
+      } else if (entry.type === "problem") {
+        await api.post("/v1/study/problems", {
+          skillId: p.skillId || entry.parentId,
+          question: p.question,
+          answer: p.answer || undefined,
+          difficulty: p.difficulty || "medium",
+        });
+      }
+      setRecycleItems(removeFromRecycleBin(entry.id));
+    } catch {
+      window.alert("Could not restore item. Make sure its parent still exists.");
+    } finally {
+      setRecycleBusy(false);
+    }
   };
 
   const handleSignOut = () => {
@@ -347,27 +470,106 @@ export const MoreMenuModal: React.FC<MoreMenuModalProps> = ({ open, onClose }) =
                   )}
 
                   {isAdmin && (
-                    <section className="mm-admin-card">
-                      <div className="mm-admin-left">
-                        <span className="mm-admin-icon">
-                          <Shield size={16} />
-                        </span>
-                        <div>
-                          <span className="mm-admin-label">Admin Analytics</span>
-                          <span className="mm-admin-sub">Users &amp; PWA installs</span>
+                    <>
+                      <section className="mm-admin-card">
+                        <div className="mm-admin-left">
+                          <span className="mm-admin-icon">
+                            <Shield size={16} />
+                          </span>
+                          <div>
+                            <span className="mm-admin-label">Admin Analytics</span>
+                            <span className="mm-admin-sub">Users &amp; PWA installs</span>
+                          </div>
                         </div>
-                      </div>
-                      <div className="mm-admin-stats">
-                        <span className="mm-admin-count" title="Total Users">
-                          <Users size={13} />
-                          <span>{totalUsers !== null ? totalUsers : "—"}</span>
-                        </span>
-                        <span className="mm-admin-count is-pwa" title="PWA Installed">
-                          <Download size={13} />
-                          <span>{totalPwaInstalled !== null ? totalPwaInstalled : "—"}</span>
-                        </span>
-                      </div>
-                    </section>
+                        <div className="mm-admin-stats">
+                          <span className="mm-admin-count" title="Total Users">
+                            <Users size={13} />
+                            <span>{totalUsers !== null ? totalUsers : "—"}</span>
+                          </span>
+                          <span className="mm-admin-count is-pwa" title="PWA Installed">
+                            <Download size={13} />
+                            <span>{totalPwaInstalled !== null ? totalPwaInstalled : "—"}</span>
+                          </span>
+                        </div>
+                      </section>
+
+                      <button
+                        type="button"
+                        className="mm-row"
+                        onClick={() => {
+                          setRecycleItems(loadRecycleBin());
+                          setRecycleOpen((v) => !v);
+                        }}
+                      >
+                        <span className="mm-row-icon"><Trash2 size={17} /></span>
+                        <div className="mm-row-col">
+                          <span className="mm-row-text">Recycle Bin (7 days)</span>
+                          <span className="mm-row-hint">
+                            {recycleItems.length > 0
+                              ? `${recycleItems.length} deleted item${recycleItems.length === 1 ? "" : "s"}`
+                              : "Deleted notes & items stay 7 days"}
+                          </span>
+                        </div>
+                        <ChevronDown
+                          size={17}
+                          className={`mm-row-arrow mm-chevron ${recycleOpen ? "is-rotated" : ""}`}
+                        />
+                      </button>
+
+                      {recycleOpen && (
+                        <section className="mm-recycle-card">
+                          {recycleItems.length === 0 ? (
+                            <p className="mm-recycle-empty">Recycle Bin is empty.</p>
+                          ) : (
+                            <>
+                              {recycleItems.map((entry) => (
+                                <div key={entry.id} className="mm-recycle-row">
+                                  <div className="mm-recycle-info">
+                                    <span className="mm-recycle-title">{entry.title}</span>
+                                    <span className="mm-recycle-meta">
+                                      {entry.type} · {getDaysRemaining(entry.deletedAt)}d left
+                                    </span>
+                                  </div>
+                                  <div className="mm-recycle-actions">
+                                    <button
+                                      type="button"
+                                      className="mm-recycle-btn is-restore"
+                                      title="Restore"
+                                      disabled={recycleBusy}
+                                      onClick={() => void handleRestoreRecycleItem(entry)}
+                                    >
+                                      <RotateCcw size={13} />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      className="mm-recycle-btn is-del"
+                                      title="Delete permanently"
+                                      disabled={recycleBusy}
+                                      onClick={() => {
+                                        if (!window.confirm(`Permanently delete "${entry.title}"?`)) {
+                                          return;
+                                        }
+                                        setRecycleItems(removeFromRecycleBin(entry.id));
+                                      }}
+                                    >
+                                      <Trash2 size={13} />
+                                    </button>
+                                  </div>
+                                </div>
+                              ))}
+                              <button
+                                type="button"
+                                className="mm-recycle-clear-btn"
+                                disabled={recycleBusy}
+                                onClick={handleEmptyRecycleBin}
+                              >
+                                Delete All Permanently
+                              </button>
+                            </>
+                          )}
+                        </section>
+                      )}
+                    </>
                   )}
 
                   <div className="mm-list">
