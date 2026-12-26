@@ -242,13 +242,25 @@ export const StudyAdminScreen: React.FC = () => {
         </div>
 
         {mode !== "home" && (
-          <button
-            type="button"
-            className="sa-switch-btn"
-            onClick={() => setMode(isManage ? "study" : "manage")}
-          >
-            {isManage ? "Study" : "Manage"}
-          </button>
+          <div className="sa-header-actions">
+            <button
+              type="button"
+              className="sa-switch-btn"
+              onClick={() => {
+                resetSelection();
+                setMode("home");
+              }}
+            >
+              Main Menu
+            </button>
+            <button
+              type="button"
+              className="sa-switch-btn is-accent"
+              onClick={() => setMode(isManage ? "study" : "manage")}
+            >
+              {isManage ? "Study" : "Manage"}
+            </button>
+          </div>
         )}
       </div>
 
