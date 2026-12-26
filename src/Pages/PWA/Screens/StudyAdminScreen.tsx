@@ -7,11 +7,13 @@ import {
   ChevronRight,
   FolderPlus,
   GraduationCap,
+  Home,
   Plus,
   Save,
   Trash2,
 } from "lucide-react";
 import api from "../../../api/axios";
+import { useModalHistory } from "../hooks/useModalHistory";
 import "./StudyAdminScreen.css";
 
 interface StudyProblem {
@@ -24,18 +26,10 @@ interface StudyProblem {
 
 interface StudySkill {
   id: string;
-  topicId: string;
+  chapterId: string | null;
   title: string;
   notes: string;
   problems: StudyProblem[];
-}
-
-interface StudyTopic {
-  id: string;
-  chapterId: string;
-  title: string;
-  description: string | null;
-  skills: StudySkill[];
 }
 
 interface StudyChapter {
@@ -43,7 +37,7 @@ interface StudyChapter {
   subjectId: string | null;
   title: string;
   description: string | null;
-  topics: StudyTopic[];
+  skills: StudySkill[];
 }
 
 interface StudySubject {
@@ -64,7 +58,6 @@ export const StudyAdminScreen: React.FC = () => {
   const [mode, setMode] = useState<AppMode>("home");
   const [selectedSubjectId, setSelectedSubjectId] = useState<string | null>(null);
   const [selectedChapterId, setSelectedChapterId] = useState<string | null>(null);
-  const [selectedTopicId, setSelectedTopicId] = useState<string | null>(null);
   const [selectedSkillId, setSelectedSkillId] = useState<string | null>(null);
   const [openAnswers, setOpenAnswers] = useState<Record<string, boolean>>({});
 
@@ -103,10 +96,9 @@ export const StudyAdminScreen: React.FC = () => {
 
   const activeSubject = subjects.find((s) => s.id === selectedSubjectId) || null;
   const activeChapter = activeSubject?.chapters.find((c) => c.id === selectedChapterId) || null;
-  const activeTopic = activeChapter?.topics.find((t) => t.id === selectedTopicId) || null;
-  const activeSkill = activeTopic?.skills.find((s) => s.id === selectedSkillId) || null;
-  const activeSkillIdx = activeTopic
-    ? activeTopic.skills.findIndex((s) => s.id === selectedSkillId)
+  const activeSkill = activeChapter?.skills.find((s) => s.id === selectedSkillId) || null;
+  const activeSkillIdx = activeChapter
+    ? activeChapter.skills.findIndex((s) => s.id === selectedSkillId)
     : -1;
 
   useEffect(() => {
@@ -114,22 +106,31 @@ export const StudyAdminScreen: React.FC = () => {
     setSkillSavedMsg("");
   }, [activeSkill?.id, activeSkill?.notes]);
 
-  const resetSelection = () => {
+  const resetToHub = () => {
     setSelectedSubjectId(null);
     setSelectedChapterId(null);
-    setSelectedTopicId(null);
     setSelectedSkillId(null);
     setNewTitle("");
     setNewDesc("");
+    setMode("home");
   };
 
-  const handleBack = () => {
+  const handleBack = useCallback(() => {
     if (selectedSkillId) return setSelectedSkillId(null);
-    if (selectedTopicId) return setSelectedTopicId(null);
     if (selectedChapterId) return setSelectedChapterId(null);
     if (selectedSubjectId) return setSelectedSubjectId(null);
     setMode("home");
-  };
+  }, [selectedSkillId, selectedChapterId, selectedSubjectId]);
+
+  // Sync hardware/browser Back button cleanly with each Study drill-down level
+  const depthKey = selectedSkillId
+    ? `study-skill-${selectedSkillId}`
+    : selectedChapterId
+      ? `study-chapter-${selectedChapterId}`
+      : selectedSubjectId
+        ? `study-subject-${selectedSubjectId}`
+        : `study-mode-${mode}`;
+  useModalHistory(mode !== "home", handleBack, depthKey);
 
   const handleCreate = async (
     e: React.FormEvent,
@@ -210,15 +211,13 @@ export const StudyAdminScreen: React.FC = () => {
       ? "Study"
       : activeSkill
         ? activeSkill.title
-        : activeTopic
-          ? activeTopic.title
-          : activeChapter
-            ? activeChapter.title
-            : activeSubject
-              ? activeSubject.title
-              : isManage
-                ? "Add Material"
-                : "Subjects";
+        : activeChapter
+          ? activeChapter.title
+          : activeSubject
+            ? activeSubject.title
+            : isManage
+              ? "Add Material"
+              : "Subjects";
 
   return (
     <section className="sa-screen">
@@ -242,62 +241,45 @@ export const StudyAdminScreen: React.FC = () => {
         </div>
 
         {mode !== "home" && (
-          <div className="sa-header-actions">
-            <button
-              type="button"
-              className="sa-switch-btn"
-              onClick={() => {
-                resetSelection();
-                setMode("home");
-              }}
-            >
-              Main Menu
-            </button>
-            <button
-              type="button"
-              className="sa-switch-btn is-accent"
-              onClick={() => setMode(isManage ? "study" : "manage")}
-            >
-              {isManage ? "Study" : "Manage"}
-            </button>
-          </div>
+          <button
+            type="button"
+            className="sa-switch-btn is-accent"
+            onClick={() => setMode(isManage ? "study" : "manage")}
+          >
+            {isManage ? "Study" : "Manage"}
+          </button>
         )}
       </div>
 
-      {/* Crisp Breadcrumb Path */}
-      {mode !== "home" && activeSubject && (
-        <div className="sa-breadcrumbs">
-          <button
-            type="button"
-            onClick={() => {
-              setSelectedChapterId(null);
-              setSelectedTopicId(null);
-              setSelectedSkillId(null);
-            }}
-          >
-            {activeSubject.title}
+      {/* Always-visible 1-tap Study Hub shortcut + Breadcrumbs */}
+      {mode !== "home" && (
+        <div className="sa-nav-strip">
+          <button type="button" className="sa-hub-btn" onClick={resetToHub}>
+            <Home size={12} />
+            <span>Study Hub</span>
           </button>
-          {activeChapter && (
-            <>
+
+          {activeSubject && (
+            <div className="sa-breadcrumbs">
               <span>›</span>
               <button
                 type="button"
                 onClick={() => {
-                  setSelectedTopicId(null);
+                  setSelectedChapterId(null);
                   setSelectedSkillId(null);
                 }}
               >
-                {activeChapter.title}
+                {activeSubject.title}
               </button>
-            </>
-          )}
-          {activeTopic && (
-            <>
-              <span>›</span>
-              <button type="button" onClick={() => setSelectedSkillId(null)}>
-                {activeTopic.title}
-              </button>
-            </>
+              {activeChapter && (
+                <>
+                  <span>›</span>
+                  <button type="button" onClick={() => setSelectedSkillId(null)}>
+                    {activeChapter.title}
+                  </button>
+                </>
+              )}
+            </div>
           )}
         </div>
       )}
@@ -309,13 +291,14 @@ export const StudyAdminScreen: React.FC = () => {
           <p className="sa-muted">Loading your study space...</p>
         </div>
       ) : mode === "home" ? (
-        /* LANDING: Choose Study or Add Material */
         <div className="sa-landing-grid">
           <button
             type="button"
             className="sa-landing-card is-study"
             onClick={() => {
-              resetSelection();
+              setSelectedSubjectId(null);
+              setSelectedChapterId(null);
+              setSelectedSkillId(null);
               setMode("study");
             }}
           >
@@ -336,7 +319,9 @@ export const StudyAdminScreen: React.FC = () => {
             type="button"
             className="sa-landing-card is-manage"
             onClick={() => {
-              resetSelection();
+              setSelectedSubjectId(null);
+              setSelectedChapterId(null);
+              setSelectedSkillId(null);
               setMode("manage");
             }}
           >
@@ -345,8 +330,7 @@ export const StudyAdminScreen: React.FC = () => {
             </span>
             <h2 className="sa-landing-title">Add Material</h2>
             <p className="sa-landing-copy">
-              Create &amp; organize Subjects, Chapters, Topics, Skills, Notes, and Practice
-              Problems.
+              Create Subjects, Chapters, Skills, Text Notes, and Practice Problems.
             </p>
             <span className="sa-landing-cta">
               Manage Content <ArrowRight size={15} />
@@ -354,7 +338,7 @@ export const StudyAdminScreen: React.FC = () => {
           </button>
         </div>
       ) : activeSkill ? (
-        /* LEVEL 5: SKILL — STUDY VIEW vs MANAGE EDIT */
+        /* LEVEL 4: SKILL — STUDY VIEW vs MANAGE EDIT */
         !isManage ? (
           <div className="sa-stack">
             <article className="sa-card sa-study-surface">
@@ -410,15 +394,14 @@ export const StudyAdminScreen: React.FC = () => {
               )}
             </article>
 
-            {/* Smooth Prev / Next Skill Navigation */}
-            {activeTopic && activeTopic.skills.length > 1 && (
+            {activeChapter && activeChapter.skills.length > 1 && (
               <div className="sa-pager">
                 <button
                   type="button"
                   className="sa-pager-btn"
                   disabled={activeSkillIdx <= 0}
                   onClick={() =>
-                    setSelectedSkillId(activeTopic.skills[activeSkillIdx - 1]?.id || null)
+                    setSelectedSkillId(activeChapter.skills[activeSkillIdx - 1]?.id || null)
                   }
                 >
                   <ArrowLeft size={14} />
@@ -427,9 +410,9 @@ export const StudyAdminScreen: React.FC = () => {
                 <button
                   type="button"
                   className="sa-pager-btn is-next"
-                  disabled={activeSkillIdx >= activeTopic.skills.length - 1}
+                  disabled={activeSkillIdx >= activeChapter.skills.length - 1}
                   onClick={() =>
-                    setSelectedSkillId(activeTopic.skills[activeSkillIdx + 1]?.id || null)
+                    setSelectedSkillId(activeChapter.skills[activeSkillIdx + 1]?.id || null)
                   }
                 >
                   <span>Next Skill</span>
@@ -528,18 +511,18 @@ export const StudyAdminScreen: React.FC = () => {
             )}
           </div>
         )
-      ) : activeTopic ? (
-        /* LEVEL 4: SKILLS */
+      ) : activeChapter ? (
+        /* LEVEL 3: SKILLS (straight inside Chapter — no Topic!) */
         <div className="sa-stack">
           {isManage && (
             <form
               className="sa-card"
               onSubmit={(e) =>
                 void handleCreate(e, "/v1/study/skills", {
-                  topicId: activeTopic.id,
+                  chapterId: activeChapter.id,
                   title: newTitle.trim(),
                   notes: "",
-                  orderIndex: activeTopic.skills.length,
+                  orderIndex: activeChapter.skills.length,
                 })
               }
             >
@@ -559,12 +542,12 @@ export const StudyAdminScreen: React.FC = () => {
           )}
 
           <div className="sa-list">
-            {activeTopic.skills.length === 0 ? (
+            {activeChapter.skills.length === 0 ? (
               <div className="sa-card">
-                <p className="sa-muted">No skills in this topic yet.</p>
+                <p className="sa-muted">No skills in this chapter yet.</p>
               </div>
             ) : (
-              activeTopic.skills.map((skill) => (
+              activeChapter.skills.map((skill) => (
                 <div key={skill.id} className="sa-list-item">
                   <button
                     type="button"
@@ -584,78 +567,6 @@ export const StudyAdminScreen: React.FC = () => {
                       aria-label="Delete skill"
                       onClick={() =>
                         void handleDelete(`/v1/study/skills/${encodeURIComponent(skill.id)}`)
-                      }
-                    >
-                      <Trash2 size={14} />
-                    </button>
-                  )}
-                  <ChevronRight size={16} className="sa-chevron" />
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-      ) : activeChapter ? (
-        /* LEVEL 3: TOPICS */
-        <div className="sa-stack">
-          {isManage && (
-            <form
-              className="sa-card"
-              onSubmit={(e) =>
-                void handleCreate(e, "/v1/study/topics", {
-                  chapterId: activeChapter.id,
-                  title: newTitle.trim(),
-                  description: newDesc.trim() || undefined,
-                  orderIndex: activeChapter.topics.length,
-                })
-              }
-            >
-              <h2 className="sa-section-title">Add Topic</h2>
-              <input
-                className="sa-input"
-                placeholder="Topic title"
-                value={newTitle}
-                onChange={(e) => setNewTitle(e.target.value)}
-                required
-              />
-              <input
-                className="sa-input"
-                placeholder="Short description (optional)"
-                value={newDesc}
-                onChange={(e) => setNewDesc(e.target.value)}
-              />
-              <button type="submit" className="sa-primary-btn" disabled={busy}>
-                <Plus size={15} />
-                <span>Add Topic</span>
-              </button>
-            </form>
-          )}
-
-          <div className="sa-list">
-            {activeChapter.topics.length === 0 ? (
-              <div className="sa-card">
-                <p className="sa-muted">No topics in this chapter yet.</p>
-              </div>
-            ) : (
-              activeChapter.topics.map((topic) => (
-                <div key={topic.id} className="sa-list-item">
-                  <button
-                    type="button"
-                    className="sa-list-open"
-                    onClick={() => setSelectedTopicId(topic.id)}
-                  >
-                    <span className="sa-item-title">{topic.title}</span>
-                    <span className="sa-item-meta">
-                      {topic.skills.length} skill{topic.skills.length === 1 ? "" : "s"}
-                    </span>
-                  </button>
-                  {isManage && (
-                    <button
-                      type="button"
-                      className="sa-del-btn"
-                      aria-label="Delete topic"
-                      onClick={() =>
-                        void handleDelete(`/v1/study/topics/${encodeURIComponent(topic.id)}`)
                       }
                     >
                       <Trash2 size={14} />
@@ -718,7 +629,7 @@ export const StudyAdminScreen: React.FC = () => {
                   >
                     <span className="sa-item-title">{chapter.title}</span>
                     <span className="sa-item-meta">
-                      {chapter.topics.length} topic{chapter.topics.length === 1 ? "" : "s"}
+                      {chapter.skills.length} skill{chapter.skills.length === 1 ? "" : "s"}
                     </span>
                   </button>
                   {isManage && (
