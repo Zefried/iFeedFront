@@ -1,11 +1,13 @@
 import React, { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { BookOpen, Bookmark, Clock, Download, Leaf, Share2, X } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { ArrowRight, BookOpen, Bookmark, Clock, Download, Leaf, Share2, X } from "lucide-react";
 import { useModalHistory } from "../hooks/useModalHistory";
 import { usePwaInstall } from "../hooks/usePwaInstall";
 import "./QuranReaderModal.css";
 
 const QURAN_READER_BG = "/images/quran-reader-bg.jpg";
+const LAST_QURAN_POS_KEY = "ifeed_last_quran_pos_v1";
 
 export interface QuranReaderItem {
   id: string;
@@ -74,6 +76,7 @@ export const QuranReaderModal: React.FC<QuranReaderModalProps> = ({
   onShare,
   onClose,
 }) => {
+  const navigate = useNavigate();
   useModalHistory(true, onClose, "quran-reader");
   const { isInstalled, isIOS, canPrompt, promptInstall } = usePwaInstall();
   const [showInstallHint, setShowInstallHint] = useState(false);
@@ -99,6 +102,30 @@ export const QuranReaderModal: React.FC<QuranReaderModalProps> = ({
       : item.metadata?.verse_ref?.trim()
         ? `VERSE ${item.metadata.verse_ref.trim()}`
         : "";
+
+  const chapterNum = useMemo(() => {
+    const ch = Number(item.metadata?.chapter);
+    if (ch > 0) return ch;
+    const ref = item.metadata?.verse_ref?.trim() || "";
+    const first = Number(ref.split(":")[0]);
+    return first > 0 ? first : 0;
+  }, [item.metadata?.chapter, item.metadata?.verse_ref]);
+
+  const handleStartChapter = () => {
+    if (!chapterNum) return;
+    try {
+      localStorage.setItem(
+        LAST_QURAN_POS_KEY,
+        JSON.stringify({ chapter: chapterNum, verse: 1, surah: surahName })
+      );
+    } catch {
+      // Ignore storage errors
+    }
+    onClose();
+    navigate(`/home?chapter=${chapterNum}&verse=1&surah=${encodeURIComponent(surahName)}`, {
+      state: { refreshDeck: Date.now() },
+    });
+  };
 
   const footerRef = (() => {
     const ref = item.metadata?.verse_ref?.trim();
@@ -155,12 +182,25 @@ export const QuranReaderModal: React.FC<QuranReaderModalProps> = ({
 
           <div className="qr-scroll">
             <div className="qr-eyebrow">
-              <span className="qr-eyebrow-surah">{surahName.toUpperCase()}</span>
-              {verseLabel && (
-                <>
-                  <span className="qr-eyebrow-slash">/</span>
-                  <span className="qr-eyebrow-verse">{verseLabel}</span>
-                </>
+              <div className="qr-eyebrow-left">
+                <span className="qr-eyebrow-surah">{surahName.toUpperCase()}</span>
+                {verseLabel && (
+                  <>
+                    <span className="qr-eyebrow-slash">/</span>
+                    <span className="qr-eyebrow-verse">{verseLabel}</span>
+                  </>
+                )}
+              </div>
+
+              {chapterNum > 0 && (
+                <button
+                  type="button"
+                  className="qr-start-chapter-btn"
+                  onClick={handleStartChapter}
+                >
+                  <span>Start chapter</span>
+                  <ArrowRight size={12} />
+                </button>
               )}
             </div>
 

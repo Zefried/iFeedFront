@@ -128,10 +128,39 @@
 .qr-eyebrow {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
   font-size: 11.5px;
   font-weight: 700;
   letter-spacing: 0.08em;
+}
+
+.qr-eyebrow-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.qr-start-chapter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(47, 139, 133, 0.28);
+  background: rgba(226, 244, 241, 0.85);
+  color: #1c6b66;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.qr-start-chapter-btn:hover {
+  background: #1c6b66;
+  color: #ffffff;
 }
 
 .qr-eyebrow-surah { color: #2f8b85; }

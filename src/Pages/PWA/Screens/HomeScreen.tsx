@@ -241,12 +241,16 @@ export const HomeScreen = ({ category, excludeCategories }: HomeScreenProps) => 
   }, [displayItems.length]);
 
   useEffect(() => {
-    const state = location.state as { showUmmahMessage?: number } | null;
+    const state = location.state as { showUmmahMessage?: number; refreshDeck?: number } | null;
     if (isUmmah && state?.showUmmahMessage) {
       setUmmahDismissed(false);
       setIndex(0);
     }
-  }, [isUmmah, location.state]);
+    if (isQuranFeed && state?.refreshDeck) {
+      setSavedQuranPos(loadLastQuranPos());
+      setIndex(0);
+    }
+  }, [isUmmah, isQuranFeed, location.state]);
 
   const handleDismissUmmah = () => {
     dismissUmmahMessage();
