@@ -8,20 +8,29 @@ interface BeforeInstallPromptEvent extends Event {
 
 const REPORTED_KEY = "ifeed_pwa_reported";
 
-function checkIsStandalone(): boolean {
+export function checkIsStandalone(): boolean {
   if (typeof window === "undefined") return false;
   const matchStandalone = window.matchMedia?.("(display-mode: standalone)")?.matches;
-  const iosStandalone = Boolean((window.navigator as Navigator & { standalone?: boolean }).standalone);
+  const iosStandalone = Boolean(
+    (window.navigator as Navigator & { standalone?: boolean }).standalone
+  );
   return Boolean(matchStandalone || iosStandalone);
 }
 
-function checkIsIOS(): boolean {
+export function checkIsIOS(): boolean {
   if (typeof navigator === "undefined") return false;
   const ua = navigator.userAgent || "";
-  return /iPad|iPhone|iPod/.test(ua) && !(window as Window & { MSStream?: unknown }).MSStream;
+  const isClassicIOS =
+    /iPad|iPhone|iPod/.test(ua) &&
+    !(window as Window & { MSStream?: unknown }).MSStream;
+  // iPadOS 13+ reports Macintosh in userAgent but exposes multi-touch points.
+  const isIPadOS =
+    navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+  return isClassicIOS || isIPadOS;
 }
 
 function reportInstallToBackend() {
+  if (typeof window === "undefined") return;
   if (!localStorage.getItem("token")) return;
   if (localStorage.getItem(REPORTED_KEY) === "1") return;
   api
@@ -32,52 +41,74 @@ function reportInstallToBackend() {
     .catch(() => {});
 }
 
+// Module-level singleton state so modals mounted AFTER page load still receive `beforeinstallprompt`.
+let globalDeferredPrompt: BeforeInstallPromptEvent | null = null;
+let globalIsInstalled: boolean = checkIsStandalone();
+let listenersAttached = false;
+const subscribers = new Set<() => void>();
+
+function notifySubscribers() {
+  subscribers.forEach((fn) => fn());
+}
+
+function ensureGlobalListeners() {
+  if (listenersAttached || typeof window === "undefined") return;
+  listenersAttached = true;
+
+  window.addEventListener("beforeinstallprompt", (e: Event) => {
+    e.preventDefault();
+    globalDeferredPrompt = e as BeforeInstallPromptEvent;
+    notifySubscribers();
+  });
+
+  window.addEventListener("appinstalled", () => {
+    globalIsInstalled = true;
+    globalDeferredPrompt = null;
+    reportInstallToBackend();
+    notifySubscribers();
+  });
+}
+
+// Attach immediately at module evaluation so we never miss early `beforeinstallprompt`.
+ensureGlobalListeners();
+
 export function usePwaInstall() {
-  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-  const [isInstalled, setIsInstalled] = useState<boolean>(() => checkIsStandalone());
+  const [, setTick] = useState(0);
   const isIOS = checkIsIOS();
 
   useEffect(() => {
-    if (isInstalled) {
+    ensureGlobalListeners();
+    const rerender = () => setTick((t) => t + 1);
+    subscribers.add(rerender);
+    if (globalIsInstalled) {
       reportInstallToBackend();
     }
-  }, [isInstalled]);
-
-  useEffect(() => {
-    const onBeforeInstall = (e: Event) => {
-      e.preventDefault();
-      setDeferredPrompt(e as BeforeInstallPromptEvent);
-    };
-    const onAppInstalled = () => {
-      setIsInstalled(true);
-      setDeferredPrompt(null);
-      reportInstallToBackend();
-    };
-
-    window.addEventListener("beforeinstallprompt", onBeforeInstall);
-    window.addEventListener("appinstalled", onAppInstalled);
     return () => {
-      window.removeEventListener("beforeinstallprompt", onBeforeInstall);
-      window.removeEventListener("appinstalled", onAppInstalled);
+      subscribers.delete(rerender);
     };
   }, []);
 
-  const promptInstall = useCallback(async (): Promise<"accepted" | "dismissed" | "unavailable"> => {
-    if (!deferredPrompt) return "unavailable";
-    await deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
+  const promptInstall = useCallback(async (): Promise<
+    "accepted" | "dismissed" | "unavailable"
+  > => {
+    if (!globalDeferredPrompt) return "unavailable";
+    const promptEvent = globalDeferredPrompt;
+    globalDeferredPrompt = null;
+    notifySubscribers();
+    await promptEvent.prompt();
+    const { outcome } = await promptEvent.userChoice;
     if (outcome === "accepted") {
-      setIsInstalled(true);
+      globalIsInstalled = true;
       reportInstallToBackend();
+      notifySubscribers();
     }
-    setDeferredPrompt(null);
     return outcome;
-  }, [deferredPrompt]);
+  }, []);
 
   return {
-    isInstalled,
+    isInstalled: globalIsInstalled,
     isIOS,
-    canPrompt: Boolean(deferredPrompt),
+    canPrompt: Boolean(globalDeferredPrompt),
     promptInstall,
   };
 }
