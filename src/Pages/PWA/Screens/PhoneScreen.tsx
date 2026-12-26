@@ -1,32 +1,28 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, Lock, MapPin } from "lucide-react";
+import { ArrowRight, Lock } from "lucide-react";
 import api from "../../../api/axios";
 import { PhoneInput } from "../Components/PhoneInput";
-import { useUserLocation } from "../hooks/useUserLocation";
 import "./PhoneScreen.css";
 import "./PhoneScreen.response.css";
 
 const PHONE_KEY = "pwa_user_phone";
 
+function isFakePhoneDigits(digits: string): boolean {
+  if (/^(\d)\1+$/.test(digits)) return true;
+  const asc = "01234567890123456789";
+  const desc = "98765432109876543210";
+  if (asc.includes(digits) || desc.includes(digits)) return true;
+  if (/^(\d{2})\1{2,}$/.test(digits)) return true;
+  return false;
+}
+
 export const PhoneScreen = () => {
   const navigate = useNavigate();
-  const { location, loading: locLoading, error: locError, requestLocation } = useUserLocation();
-  const [dialCode, setDialCode] = useState(location?.dialCode || "");
+  const [dialCode, setDialCode] = useState("");
   const [phone, setPhone] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    if (location?.dialCode && !dialCode) {
-      setDialCode(location.dialCode);
-    }
-  }, [location?.dialCode, dialCode]);
-
-  const handleDetectLocation = async () => {
-    const resolved = await requestLocation();
-    if (resolved?.dialCode) setDialCode(resolved.dialCode);
-  };
 
   const handleContinue = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -34,6 +30,10 @@ export const PhoneScreen = () => {
     const digits = phone.replace(/\D/g, "");
     if (digits.length < 7 || digits.length > 15) {
       setError("Enter a valid phone number (7–15 digits).");
+      return;
+    }
+    if (isFakePhoneDigits(digits)) {
+      setError("Please enter your real phone number.");
       return;
     }
     setError("");
@@ -58,10 +58,6 @@ export const PhoneScreen = () => {
     }
   };
 
-  const locationLabel = location
-    ? [location.city, location.country].filter(Boolean).join(", ")
-    : "";
-
   return (
     <div className="phone-screen">
       <div className="phone-card">
@@ -83,25 +79,7 @@ export const PhoneScreen = () => {
             autoFocus
           />
 
-          <button
-            type="button"
-            className="phone-loc-btn"
-            onClick={() => void handleDetectLocation()}
-            disabled={locLoading}
-          >
-            <MapPin size={14} />
-            <span>
-              {locLoading
-                ? "Detecting location..."
-                : locationLabel
-                  ? locationLabel
-                  : "Auto-detect country & city"}
-            </span>
-          </button>
-
-          {(error || locError) && (
-            <p className="phone-error">{error || locError}</p>
-          )}
+          {error && <p className="phone-error">{error}</p>}
 
           <button type="submit" className="phone-submit-btn" disabled={submitting}>
             <span>{submitting ? "Continuing..." : "Continue"}</span>
