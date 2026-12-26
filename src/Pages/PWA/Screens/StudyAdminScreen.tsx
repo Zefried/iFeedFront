@@ -3,8 +3,10 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpenCheck,
+  Check,
   ChevronLeft,
   ChevronRight,
+  Copy,
   FolderPlus,
   GraduationCap,
   Home,
@@ -61,6 +63,19 @@ export const StudyAdminScreen: React.FC = () => {
   const [selectedChapterId, setSelectedChapterId] = useState<string | null>(null);
   const [selectedSkillId, setSelectedSkillId] = useState<string | null>(null);
   const [openAnswers, setOpenAnswers] = useState<Record<string, boolean>>({});
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const handleCopyText = async (id: string, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedId(id);
+      window.setTimeout(() => {
+        setCopiedId((cur) => (cur === id ? null : cur));
+      }, 1500);
+    } catch {
+      // Ignore clipboard errors
+    }
+  };
 
   // Create forms
   const [newTitle, setNewTitle] = useState("");
@@ -352,7 +367,19 @@ export const StudyAdminScreen: React.FC = () => {
         !isManage ? (
           <div className="sa-stack">
             <article className="sa-card sa-study-surface">
-              <h2 className="sa-section-title">Notes</h2>
+              <div className="sa-row-between">
+                <h2 className="sa-section-title">Notes</h2>
+                {activeSkill.notes.trim() && (
+                  <button
+                    type="button"
+                    className={`sa-copy-btn ${copiedId === "notes" ? "is-copied" : ""}`}
+                    onClick={() => void handleCopyText("notes", activeSkill.notes)}
+                  >
+                    {copiedId === "notes" ? <Check size={13} /> : <Copy size={13} />}
+                    <span>{copiedId === "notes" ? "Copied" : "Copy"}</span>
+                  </button>
+                )}
+              </div>
               {activeSkill.notes.trim() ? (
                 <div className="sa-notes-view">
                   {activeSkill.notes.split(/\n{2,}/).map((para, idx) => (
@@ -378,9 +405,25 @@ export const StudyAdminScreen: React.FC = () => {
                       <div key={p.id} className="sa-problem-card">
                         <div className="sa-problem-head">
                           <span className="sa-prob-num">Problem {idx + 1}</span>
-                          <span className={`sa-diff-pill is-${p.difficulty}`}>
-                            {p.difficulty}
-                          </span>
+                          <div className="sa-problem-head-right">
+                            <span className={`sa-diff-pill is-${p.difficulty}`}>
+                              {p.difficulty}
+                            </span>
+                            <button
+                              type="button"
+                              className={`sa-copy-btn ${copiedId === p.id ? "is-copied" : ""}`}
+                              aria-label="Copy problem"
+                              onClick={() =>
+                                void handleCopyText(
+                                  p.id,
+                                  p.answer ? `${p.question}\n\nAnswer:\n${p.answer}` : p.question
+                                )
+                              }
+                            >
+                              {copiedId === p.id ? <Check size={12} /> : <Copy size={12} />}
+                              <span>{copiedId === p.id ? "Copied" : "Copy"}</span>
+                            </button>
+                          </div>
                         </div>
                         <p className="sa-prob-q">{p.question}</p>
                         {p.answer && (
