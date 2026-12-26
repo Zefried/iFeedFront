@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import {
   BarChart3,
   Bell,
+  BookOpen,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
@@ -24,6 +25,7 @@ import { useWeeklyScreenTimeSnapshot } from "../hooks/useWeeklyScreenTime";
 import { usePwaInstall } from "../hooks/usePwaInstall";
 import { loadReadHistory } from "../hooks/useReadingHistory";
 import { UMMAH_DISMISS_STORAGE_KEY } from "../Templates/UmmahMessageCard";
+import { FindmoreModal } from "./FindmoreModal";
 import "./MoreMenuModal.css";
 
 interface MoreMenuModalProps {
@@ -45,6 +47,7 @@ export const MoreMenuModal: React.FC<MoreMenuModalProps> = ({ open, onClose }) =
   const [isDark, setIsDark] = useState(() => document.documentElement.classList.contains("dark"));
   const [showIosGuide, setShowIosGuide] = useState(false);
   const [analyticsOpen, setAnalyticsOpen] = useState(false);
+  const [finderOpen, setFinderOpen] = useState(false);
   const [selectedDayKey, setSelectedDayKey] = useState<string | null>(null);
   const [totalUsers, setTotalUsers] = useState<number | null>(null);
   const [totalPwaInstalled, setTotalPwaInstalled] = useState<number | null>(null);
@@ -89,7 +92,20 @@ export const MoreMenuModal: React.FC<MoreMenuModalProps> = ({ open, onClose }) =
     };
   }, [open, isAdmin]);
 
-  if (!open) return null;
+  const finderModal = (
+    <FindmoreModal
+      open={finderOpen}
+      onClose={() => setFinderOpen(false)}
+      onSelectVerse={({ chapter, surah, verse }) => {
+        navigate(`/home?chapter=${chapter}&verse=${verse}&surah=${encodeURIComponent(surah)}`);
+      }}
+      onSelectUmmah={() => {
+        navigate("/ummah");
+      }}
+    />
+  );
+
+  if (!open) return finderModal;
 
   const maxSec = Math.max(60, ...days.map((d) => d.seconds));
 
@@ -123,8 +139,10 @@ export const MoreMenuModal: React.FC<MoreMenuModalProps> = ({ open, onClose }) =
     navigate("/phone", { replace: true });
   };
 
-  return createPortal(
-    <div className="mm-backdrop" onClick={onClose}>
+  return (
+    <>
+      {createPortal(
+        <div className="mm-backdrop" onClick={onClose}>
       <div className="mm-sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
         <div className="mm-handle" aria-hidden="true" />
 
@@ -242,6 +260,22 @@ export const MoreMenuModal: React.FC<MoreMenuModalProps> = ({ open, onClose }) =
               className="mm-row"
               onClick={() => {
                 onClose();
+                setFinderOpen(true);
+              }}
+            >
+              <span className="mm-row-icon"><BookOpen size={17} /></span>
+              <div className="mm-row-col">
+                <span className="mm-row-text">FindMore</span>
+                <span className="mm-row-hint">Jump to any chapter or verse</span>
+              </div>
+              <ChevronRight size={17} className="mm-row-arrow" />
+            </button>
+
+            <button
+              type="button"
+              className="mm-row"
+              onClick={() => {
+                onClose();
                 navigate("/history");
               }}
             >
@@ -340,6 +374,9 @@ export const MoreMenuModal: React.FC<MoreMenuModalProps> = ({ open, onClose }) =
       </div>
     </div>,
     document.body
+      )}
+      {finderModal}
+    </>
   );
 };
 

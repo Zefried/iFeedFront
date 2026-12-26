@@ -23,7 +23,7 @@ export const BottomBar = () => {
           className={({ isActive }) => `pwa-nav-item ${isActive ? "is-active" : ""}`}
         >
           <HeartHandshake size={20} strokeWidth={2} />
-          <span className="pwa-nav-label">Ummah</span>
+          <span className="pwa-nav-label">Community</span>
         </NavLink>
 
         <NavLink

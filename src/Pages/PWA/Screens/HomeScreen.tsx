@@ -272,13 +272,13 @@ export const HomeScreen = ({ category, excludeCategories }: HomeScreenProps) => 
       const ch = Number(target?.metadata?.chapter);
       const ay = Number(target?.metadata?.ayah);
       if (ch > 0 && ay > 0) {
-        const nextPos: LastQuranPos = {
+        // Persist to localStorage only — updating savedQuranPos state mid-session
+        // would re-slice displayItems and skip/drop cards while swiping.
+        saveLastQuranPos({
           chapter: ch,
           verse: ay,
           surah: target?.metadata?.surah || target?.subCategory,
-        };
-        saveLastQuranPos(nextPos);
-        setSavedQuranPos(nextPos);
+        });
       }
     }
     setIndex(next);
