@@ -17,6 +17,10 @@
   box-shadow: 0 12px 32px rgba(8, 13, 51, 0.1);
 }
 
+.pwa-bottombar.is-admin-bar {
+  grid-template-columns: repeat(4, 1fr);
+}
+
 .pwa-nav-item {
   position: relative;
   height: 100%;

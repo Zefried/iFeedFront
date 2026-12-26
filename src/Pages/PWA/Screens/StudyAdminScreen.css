@@ -597,3 +597,55 @@ html.dark .sa-landing-card.is-manage,
 html.dark .sa-pager-btn { background: #141720; border-color: rgba(255, 255, 255, 0.12); color: #f8fafc; }
 html.dark .sa-pager-btn.is-next { background: #7c3aed; border-color: #7c3aed; color: #ffffff; }
 html.dark .sa-breadcrumbs button { color: #a78bfa; }
+
+/* All Skills Card & Filter Bar */
+.sa-landing-card.is-skills {
+  background: linear-gradient(135deg, #4c1d95 0%, #6d28d9 100%);
+  color: #ffffff;
+}
+
+.sa-landing-card.is-skills .sa-landing-icon {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+.sa-filter-card {
+  gap: 8px;
+}
+
+.sa-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.sa-search-icon {
+  position: absolute;
+  left: 11px;
+  color: #64748b;
+  pointer-events: none;
+}
+
+.sa-search-input {
+  width: 100%;
+  box-sizing: border-box;
+  height: 38px;
+  padding: 0 12px 0 32px;
+  border-radius: 12px;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  background: #f8fafc;
+  color: #060b2e;
+  font-size: 13px;
+}
+
+.sa-filter-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+html.dark .sa-search-input {
+  background: #0f1117;
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #f8fafc;
+}

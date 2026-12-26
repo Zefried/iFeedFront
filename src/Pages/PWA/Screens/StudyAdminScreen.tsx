@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -10,8 +10,10 @@ import {
   FolderPlus,
   GraduationCap,
   Home,
+  Layers,
   Plus,
   Save,
+  Search,
   Trash2,
 } from "lucide-react";
 import api from "../../../api/axios";
@@ -50,7 +52,9 @@ interface StudySubject {
   chapters: StudyChapter[];
 }
 
-type AppMode = "home" | "study" | "manage";
+type AppMode = "home" | "study" | "manage" | "skills";
+
+const SKILLS_PAGE_SIZE = 15;
 
 const URL_REGEX = /(https?:\/\/[^\s]+)/g;
 
@@ -97,6 +101,12 @@ export const StudyAdminScreen: React.FC = () => {
   const [selectedSubjectId, setSelectedSubjectId] = useState<string | null>(null);
   const [selectedChapterId, setSelectedChapterId] = useState<string | null>(null);
   const [selectedSkillId, setSelectedSkillId] = useState<string | null>(null);
+  const [returnToSkills, setReturnToSkills] = useState(false);
+  const [filterSubjectId, setFilterSubjectId] = useState<string>("__default__");
+  const [filterChapterId, setFilterChapterId] = useState<string>("all");
+  const [skillQuery, setSkillQuery] = useState("");
+  const [visibleSkillCount, setVisibleSkillCount] = useState(SKILLS_PAGE_SIZE);
+  const skillSentinelRef = useRef<HTMLDivElement | null>(null);
   const [openAnswers, setOpenAnswers] = useState<Record<string, boolean>>({});
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
@@ -157,21 +167,96 @@ export const StudyAdminScreen: React.FC = () => {
     setSkillSavedMsg("");
   }, [activeSkill?.id, activeSkill?.notes]);
 
+  // Resolve default Subject filter ("Math" if present, else "all")
+  const resolvedFilterSubjectId = useMemo(() => {
+    if (filterSubjectId !== "__default__") return filterSubjectId;
+    const mathSub = subjects.find((s) => s.title.trim().toLowerCase().includes("math"));
+    return mathSub ? mathSub.id : "all";
+  }, [filterSubjectId, subjects]);
+
+  const filterChapters = useMemo(() => {
+    if (resolvedFilterSubjectId === "all") {
+      return subjects.flatMap((s) => s.chapters.map((c) => ({ ...c, subjectTitle: s.title })));
+    }
+    const sub = subjects.find((s) => s.id === resolvedFilterSubjectId);
+    return sub ? sub.chapters.map((c) => ({ ...c, subjectTitle: sub.title })) : [];
+  }, [subjects, resolvedFilterSubjectId]);
+
+  const filteredSkills = useMemo(() => {
+    const q = skillQuery.trim().toLowerCase();
+    const list: Array<{
+      subject: StudySubject;
+      chapter: StudyChapter;
+      skill: StudySkill;
+    }> = [];
+    for (const subject of subjects) {
+      if (resolvedFilterSubjectId !== "all" && subject.id !== resolvedFilterSubjectId) continue;
+      for (const chapter of subject.chapters) {
+        if (filterChapterId !== "all" && chapter.id !== filterChapterId) continue;
+        for (const skill of chapter.skills) {
+          if (
+            q &&
+            !skill.title.toLowerCase().includes(q) &&
+            !chapter.title.toLowerCase().includes(q) &&
+            !subject.title.toLowerCase().includes(q)
+          ) {
+            continue;
+          }
+          list.push({ subject, chapter, skill });
+        }
+      }
+    }
+    return list;
+  }, [subjects, resolvedFilterSubjectId, filterChapterId, skillQuery]);
+
+  const visibleSkills = filteredSkills.slice(0, visibleSkillCount);
+  const hasMoreSkills = visibleSkillCount < filteredSkills.length;
+
+  useEffect(() => {
+    setVisibleSkillCount(SKILLS_PAGE_SIZE);
+  }, [resolvedFilterSubjectId, filterChapterId, skillQuery, mode]);
+
+  useEffect(() => {
+    const el = skillSentinelRef.current;
+    if (!el || mode !== "skills" || !hasMoreSkills) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setVisibleSkillCount((cur) => Math.min(cur + SKILLS_PAGE_SIZE, filteredSkills.length));
+        }
+      },
+      { rootMargin: "120px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [mode, hasMoreSkills, filteredSkills.length]);
+
   const resetToHub = () => {
     setSelectedSubjectId(null);
     setSelectedChapterId(null);
     setSelectedSkillId(null);
+    setReturnToSkills(false);
     setNewTitle("");
     setNewDesc("");
     setMode("home");
   };
 
   const handleBack = useCallback(() => {
-    if (selectedSkillId) return setSelectedSkillId(null);
+    if (selectedSkillId) {
+      setSelectedSkillId(null);
+      if (returnToSkills) {
+        setReturnToSkills(false);
+        setSelectedSubjectId(null);
+        setSelectedChapterId(null);
+        setMode("skills");
+      }
+      return;
+    }
+    if (mode === "skills") return setMode("home");
     if (selectedChapterId) return setSelectedChapterId(null);
     if (selectedSubjectId) return setSelectedSubjectId(null);
     setMode("home");
-  }, [selectedSkillId, selectedChapterId, selectedSubjectId]);
+  }, [selectedSkillId, selectedChapterId, selectedSubjectId, returnToSkills, mode]);
 
   // Single stable history key so drilling deeper never triggers cleanup `history.back()`.
   useModalHistory(mode !== "home", handleBack, "study-panel");
@@ -269,15 +354,17 @@ export const StudyAdminScreen: React.FC = () => {
   const headerTitle =
     mode === "home"
       ? "Study"
-      : activeSkill
-        ? activeSkill.title
-        : activeChapter
-          ? activeChapter.title
-          : activeSubject
-            ? activeSubject.title
-            : isManage
-              ? "Add Material"
-              : "Subjects";
+      : mode === "skills" && !activeSkill
+        ? "All Skills"
+        : activeSkill
+          ? activeSkill.title
+          : activeChapter
+            ? activeChapter.title
+            : activeSubject
+              ? activeSubject.title
+              : isManage
+                ? "Add Material"
+                : "Subjects";
 
   return (
     <section className="sa-screen">
@@ -382,6 +469,7 @@ export const StudyAdminScreen: React.FC = () => {
               setSelectedSubjectId(null);
               setSelectedChapterId(null);
               setSelectedSkillId(null);
+              setReturnToSkills(false);
               setMode("manage");
             }}
           >
@@ -396,6 +484,123 @@ export const StudyAdminScreen: React.FC = () => {
               Manage Content <ArrowRight size={15} />
             </span>
           </button>
+
+          <button
+            type="button"
+            className="sa-landing-card is-skills"
+            onClick={() => {
+              setSelectedSubjectId(null);
+              setSelectedChapterId(null);
+              setSelectedSkillId(null);
+              setReturnToSkills(false);
+              setFilterChapterId("all");
+              setMode("skills");
+            }}
+          >
+            <span className="sa-landing-icon">
+              <Layers size={26} />
+            </span>
+            <h2 className="sa-landing-title">All Skills</h2>
+            <p className="sa-landing-copy">
+              Filter by Subject &amp; Chapter and browse every skill in one infinite scroll.
+            </p>
+            <span className="sa-landing-cta">
+              Browse Skills <ArrowRight size={15} />
+            </span>
+          </button>
+        </div>
+      ) : mode === "skills" && !activeSkill ? (
+        <div className="sa-stack">
+          <div className="sa-card sa-filter-card">
+            <div className="sa-search-wrap">
+              <Search size={14} className="sa-search-icon" />
+              <input
+                type="text"
+                className="sa-search-input"
+                placeholder="Search skill or chapter..."
+                value={skillQuery}
+                onChange={(e) => setSkillQuery(e.target.value)}
+              />
+            </div>
+
+            <div className="sa-filter-row">
+              <select
+                className="sa-input"
+                aria-label="Filter by subject"
+                value={resolvedFilterSubjectId}
+                onChange={(e) => {
+                  setFilterSubjectId(e.target.value);
+                  setFilterChapterId("all");
+                }}
+              >
+                <option value="all">All Subjects</option>
+                {subjects.map((sub) => (
+                  <option key={sub.id} value={sub.id}>
+                    {sub.title}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                className="sa-input"
+                aria-label="Filter by chapter"
+                value={filterChapterId}
+                onChange={(e) => setFilterChapterId(e.target.value)}
+              >
+                <option value="all">All Chapters</option>
+                {filterChapters.map((ch) => (
+                  <option key={ch.id} value={ch.id}>
+                    {resolvedFilterSubjectId === "all"
+                      ? `${ch.subjectTitle} · ${ch.title}`
+                      : ch.title}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <span className="sa-item-meta">
+              Showing {visibleSkills.length} of {filteredSkills.length} skill
+              {filteredSkills.length === 1 ? "" : "s"}
+            </span>
+          </div>
+
+          <div className="sa-list">
+            {filteredSkills.length === 0 ? (
+              <div className="sa-card">
+                <p className="sa-muted">No matching skills found.</p>
+              </div>
+            ) : (
+              <>
+                {visibleSkills.map(({ subject, chapter, skill }) => (
+                  <div key={skill.id} className="sa-list-item">
+                    <button
+                      type="button"
+                      className="sa-list-open"
+                      onClick={() => {
+                        setSelectedSubjectId(subject.id);
+                        setSelectedChapterId(chapter.id);
+                        setSelectedSkillId(skill.id);
+                        setReturnToSkills(true);
+                      }}
+                    >
+                      <span className="sa-item-meta">
+                        {subject.title} · {chapter.title}
+                      </span>
+                      <span className="sa-item-title">{skill.title}</span>
+                      <span className="sa-item-meta">
+                        {skill.notes.trim() ? "Notes ready" : "No notes"} ·{" "}
+                        {skill.problems.length} problem{skill.problems.length === 1 ? "" : "s"}
+                      </span>
+                    </button>
+                    <ChevronRight size={16} className="sa-chevron" />
+                  </div>
+                ))}
+                {hasMoreSkills && (
+                  <div ref={skillSentinelRef} style={{ height: 1 }} aria-hidden="true" />
+                )}
+              </>
+            )}
+          </div>
         </div>
       ) : activeSkill ? (
         /* LEVEL 4: SKILL — STUDY VIEW vs MANAGE EDIT */
