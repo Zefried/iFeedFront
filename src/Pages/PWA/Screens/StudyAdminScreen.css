@@ -245,6 +245,27 @@
 .sa-notes-view p {
   margin: 0;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.sa-inline-link {
+  color: #6d28d9;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(109, 40, 217, 0.35);
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.sa-inline-link:hover {
+  color: #4c1d95;
+}
+
+html.dark .sa-inline-link {
+  color: #a78bfa;
+  text-decoration-color: rgba(167, 139, 250, 0.4);
 }
 
 .sa-problem-card {
@@ -330,6 +351,8 @@ html.dark .sa-copy-btn.is-copied {
   color: #0f172a;
   font-weight: 600;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .sa-ans-toggle {
@@ -353,6 +376,8 @@ html.dark .sa-copy-btn.is-copied {
   font-size: 13.5px;
   line-height: 1.5;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 html.dark .sa-title,

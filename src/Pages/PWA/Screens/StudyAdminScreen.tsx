@@ -52,6 +52,41 @@ interface StudySubject {
 
 type AppMode = "home" | "study" | "manage";
 
+const URL_REGEX = /(https?:\/\/[^\s]+)/g;
+
+function formatLinkLabel(url: string): string {
+  try {
+    const parsed = new URL(url);
+    const host = parsed.hostname.replace(/^www\./, "");
+    const path = parsed.pathname === "/" ? "" : parsed.pathname;
+    const label = `${host}${path}`;
+    return label.length > 42 ? `${label.slice(0, 39)}...` : label;
+  } catch {
+    return url.length > 42 ? `${url.slice(0, 39)}...` : url;
+  }
+}
+
+function renderTextWithLinks(text: string): React.ReactNode {
+  const parts = text.split(URL_REGEX);
+  return parts.map((part, idx) => {
+    if (/^https?:\/\/[^\s]+$/.test(part)) {
+      return (
+        <a
+          key={idx}
+          href={part}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="sa-inline-link"
+          title={part}
+        >
+          {formatLinkLabel(part)}
+        </a>
+      );
+    }
+    return part;
+  });
+}
+
 export const StudyAdminScreen: React.FC = () => {
   const [subjects, setSubjects] = useState<StudySubject[]>([]);
   const [loading, setLoading] = useState(true);
@@ -383,7 +418,7 @@ export const StudyAdminScreen: React.FC = () => {
               {activeSkill.notes.trim() ? (
                 <div className="sa-notes-view">
                   {activeSkill.notes.split(/\n{2,}/).map((para, idx) => (
-                    <p key={idx}>{para}</p>
+                    <p key={idx}>{renderTextWithLinks(para)}</p>
                   ))}
                 </div>
               ) : (
@@ -425,7 +460,7 @@ export const StudyAdminScreen: React.FC = () => {
                             </button>
                           </div>
                         </div>
-                        <p className="sa-prob-q">{p.question}</p>
+                        <p className="sa-prob-q">{renderTextWithLinks(p.question)}</p>
                         {p.answer && (
                           <>
                             <button
@@ -437,7 +472,9 @@ export const StudyAdminScreen: React.FC = () => {
                             >
                               {show ? "Hide Answer" : "Show Answer"}
                             </button>
-                            {show && <div className="sa-prob-a">{p.answer}</div>}
+                            {show && (
+                              <div className="sa-prob-a">{renderTextWithLinks(p.answer)}</div>
+                            )}
                           </>
                         )}
                       </div>
