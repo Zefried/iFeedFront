@@ -123,15 +123,8 @@ export const StudyAdminScreen: React.FC = () => {
     setMode("home");
   }, [selectedSkillId, selectedChapterId, selectedSubjectId]);
 
-  // Sync hardware/browser Back button cleanly with each Study drill-down level
-  const depthKey = selectedSkillId
-    ? `study-skill-${selectedSkillId}`
-    : selectedChapterId
-      ? `study-chapter-${selectedChapterId}`
-      : selectedSubjectId
-        ? `study-subject-${selectedSubjectId}`
-        : `study-mode-${mode}`;
-  useModalHistory(mode !== "home", handleBack, depthKey);
+  // Single stable history key so drilling deeper never triggers cleanup `history.back()`.
+  useModalHistory(mode !== "home", handleBack, "study-panel");
 
   const handleCreate = async (
     e: React.FormEvent,
