@@ -236,9 +236,10 @@
 .sa-notes-view {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  font-size: 14.5px;
-  line-height: 1.6;
+  gap: 14px;
+  font-size: 15.5px;
+  line-height: 1.75;
+  letter-spacing: 0.005em;
   color: #1e293b;
 }
 
@@ -547,7 +548,43 @@ html.dark .sa-hub-btn {
 }
 
 .sa-study-surface {
-  padding: 18px 17px;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  padding: 6px 2px 20px;
+  gap: 14px;
+}
+
+.sa-study-surface + .sa-study-surface {
+  border-top: 1px solid rgba(15, 23, 42, 0.1);
+  padding-top: 22px;
+}
+
+.sa-study-surface .sa-problem-card {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 0;
+  padding: 14px 2px;
+}
+
+.sa-study-surface .sa-problem-card:last-child {
+  border-bottom: none;
+}
+
+html.dark .sa-study-surface {
+  background: transparent;
+  border-color: transparent;
+}
+
+html.dark .sa-study-surface + .sa-study-surface {
+  border-top-color: rgba(255, 255, 255, 0.12);
+}
+
+html.dark .sa-study-surface .sa-problem-card {
+  background: transparent;
+  border-bottom-color: rgba(255, 255, 255, 0.1);
 }
 
 .sa-empty-study {
