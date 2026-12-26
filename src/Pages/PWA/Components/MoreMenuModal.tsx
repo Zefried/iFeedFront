@@ -260,7 +260,8 @@ export const MoreMenuModal: React.FC<MoreMenuModalProps> = ({ open, onClose }) =
               className="mm-row"
               onClick={() => {
                 onClose();
-                setFinderOpen(true);
+                // Let MoreMenuModal's useModalHistory pop settle before opening FindmoreModal
+                window.setTimeout(() => setFinderOpen(true), 80);
               }}
             >
               <span className="mm-row-icon"><BookOpen size={17} /></span>
