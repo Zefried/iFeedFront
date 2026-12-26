@@ -7,12 +7,15 @@ import {
   BookOpen,
   CheckCircle2,
   ChevronDown,
+  ChevronLeft,
   ChevronRight,
   Download,
+  GraduationCap,
   History,
   LogOut,
   Moon,
   RefreshCw,
+  Settings,
   Shield,
   Sun,
   User,
@@ -44,6 +47,7 @@ function getStoredUser(): { name?: string; phone?: string; role?: string } | nul
 
 export const MoreMenuModal: React.FC<MoreMenuModalProps> = ({ open, onClose }) => {
   const navigate = useNavigate();
+  const [view, setView] = useState<"main" | "settings">("main");
   const [isDark, setIsDark] = useState(() => document.documentElement.classList.contains("dark"));
   const [showIosGuide, setShowIosGuide] = useState(false);
   const [analyticsOpen, setAnalyticsOpen] = useState(false);
@@ -52,7 +56,12 @@ export const MoreMenuModal: React.FC<MoreMenuModalProps> = ({ open, onClose }) =
   const [totalUsers, setTotalUsers] = useState<number | null>(null);
   const [totalPwaInstalled, setTotalPwaInstalled] = useState<number | null>(null);
 
-  useModalHistory(open, onClose, "more-menu");
+  const handleClose = () => {
+    setView("main");
+    onClose();
+  };
+
+  useModalHistory(open, handleClose, "more-menu");
   const { days, totalMinutes } = useWeeklyScreenTimeSnapshot(open);
   const { isInstalled, isIOS, canPrompt, promptInstall } = usePwaInstall();
 
@@ -79,11 +88,15 @@ export const MoreMenuModal: React.FC<MoreMenuModalProps> = ({ open, onClose }) =
     if (!open || !isAdmin) return;
     let cancelled = false;
     api
-      .get<{ success: boolean; data?: { totalUsers?: number; totalPwaInstalled?: number } }>("/v1/system/admin-stats")
+      .get<{ success: boolean; data?: { totalUsers?: number; totalPwaInstalled?: number } }>(
+        "/v1/system/admin-stats"
+      )
       .then(({ data }) => {
         if (!cancelled && data?.data) {
           if (typeof data.data.totalUsers === "number") setTotalUsers(data.data.totalUsers);
-          if (typeof data.data.totalPwaInstalled === "number") setTotalPwaInstalled(data.data.totalPwaInstalled);
+          if (typeof data.data.totalPwaInstalled === "number") {
+            setTotalPwaInstalled(data.data.totalPwaInstalled);
+          }
         }
       })
       .catch(() => {});
@@ -118,15 +131,30 @@ export const MoreMenuModal: React.FC<MoreMenuModalProps> = ({ open, onClose }) =
 
   const handleInstallClick = async () => {
     if (isInstalled) return;
-    if (isIOS) {
+    if (isIOS || !canPrompt) {
       setShowIosGuide((v) => !v);
       return;
     }
-    if (canPrompt) {
-      await promptInstall();
-    } else {
-      setShowIosGuide((v) => !v);
+    await promptInstall();
+  };
+
+  const handleRefreshApp = async () => {
+    try {
+      localStorage.removeItem("ifeed_last_quran_pos_v1");
+      localStorage.removeItem("ifeed_read_history_v1");
+      if ("caches" in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((k) => caches.delete(k)));
+      }
+      if ("serviceWorker" in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map((r) => r.update()));
+      }
+    } catch {
+      // Ignore storage/cache errors
     }
+    handleClose();
+    window.location.replace(`/home?v=${Date.now()}`);
   };
 
   const handleSignOut = () => {
@@ -135,285 +163,324 @@ export const MoreMenuModal: React.FC<MoreMenuModalProps> = ({ open, onClose }) =
     localStorage.removeItem("pwa_user_phone");
     localStorage.removeItem("pwa_user_profile");
     localStorage.removeItem("pwa_user_location");
-    onClose();
+    handleClose();
     navigate("/phone", { replace: true });
   };
 
   return (
     <>
       {createPortal(
-        <div className="mm-backdrop" onClick={onClose}>
-      <div className="mm-sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
-        <div className="mm-handle" aria-hidden="true" />
-
-        <div className="mm-header">
-          <div>
-            <h2 className="mm-title">Menu</h2>
-            {displayPhone && <span className="mm-subtitle">{displayPhone}</span>}
-          </div>
-          <button type="button" className="mm-close-btn" aria-label="Close menu" onClick={onClose}>
-            <X size={18} />
-          </button>
-        </div>
-
-        <div className="mm-scroll">
-          {/* Collapsible Time Spent Analytics */}
-          <button
-            type="button"
-            className={`mm-row mm-analytics-toggle ${analyticsOpen ? "is-open" : ""}`}
-            onClick={() => setAnalyticsOpen((v) => !v)}
+        <div className="mm-backdrop" onClick={handleClose}>
+          <div
+            className="mm-sheet"
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
           >
-            <span className="mm-row-icon is-purple"><BarChart3 size={17} /></span>
-            <div className="mm-row-col">
-              <span className="mm-row-text">Time Spent</span>
-              <span className="mm-row-hint">
-                {totalMinutes > 0 ? `${formatDuration(totalSeconds)} this week` : "Tap to view daily chart"}
-              </span>
-            </div>
-            <ChevronDown
-              size={17}
-              className={`mm-row-arrow mm-chevron ${analyticsOpen ? "is-rotated" : ""}`}
-            />
-          </button>
+            <div className="mm-handle" aria-hidden="true" />
 
-          {analyticsOpen && (
-            <section className="mm-analytics-card">
-              <div className="mm-analytics-head">
+            <div className="mm-header">
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                {view === "settings" && (
+                  <button
+                    type="button"
+                    className="mm-close-btn"
+                    aria-label="Back to menu"
+                    onClick={() => setView("main")}
+                  >
+                    <ChevronLeft size={18} />
+                  </button>
+                )}
                 <div>
-                  <span className="mm-analytics-kicker">
-                    {activeDay.isToday ? "TODAY" : activeDay.label.toUpperCase()}
-                  </span>
-                  <div className="mm-analytics-total">{formatDuration(activeDay.seconds)}</div>
+                  <h2 className="mm-title">{view === "settings" ? "Settings" : "Menu"}</h2>
+                  {view === "main" && displayPhone && (
+                    <span className="mm-subtitle">{displayPhone}</span>
+                  )}
                 </div>
-                <span className="mm-analytics-pill">
-                  Week: {formatDuration(totalSeconds)}
-                </span>
               </div>
-
-              <div className="mm-bars">
-                {days.map((d) => {
-                  const isSelected = d.key === activeDay.key;
-                  const heightPct = d.seconds > 0 ? Math.max(14, Math.round((d.seconds / maxSec) * 100)) : 8;
-                  return (
-                    <button
-                      key={d.key}
-                      type="button"
-                      className={`mm-bar-col ${isSelected ? "is-today" : ""}`}
-                      onClick={() => setSelectedDayKey(d.key)}
-                    >
-                      <span className="mm-bar-val">
-                        {isSelected ? formatDuration(d.seconds) : d.minutes > 0 ? `${d.minutes}m` : ""}
-                      </span>
-                      <div className="mm-bar-track">
-                        <div className="mm-bar-fill" style={{ height: `${heightPct}%` }} />
-                      </div>
-                      <span className="mm-bar-label">{d.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-          )}
-
-          {/* Admin Analytics & Study Admin (only for admin role) */}
-          {isAdmin && (
-            <>
-              <section className="mm-admin-card">
-                <div className="mm-admin-left">
-                  <span className="mm-admin-icon">
-                    <Shield size={16} />
-                  </span>
-                  <div>
-                    <span className="mm-admin-label">Admin Analytics</span>
-                    <span className="mm-admin-sub">Users &amp; PWA installs</span>
-                  </div>
-                </div>
-                <div className="mm-admin-stats">
-                  <span className="mm-admin-count" title="Total Users">
-                    <Users size={13} />
-                    <span>{totalUsers !== null ? totalUsers : "—"}</span>
-                  </span>
-                  <span className="mm-admin-count is-pwa" title="PWA Installed">
-                    <Download size={13} />
-                    <span>{totalPwaInstalled !== null ? totalPwaInstalled : "—"}</span>
-                  </span>
-                </div>
-              </section>
-
               <button
                 type="button"
-                className="mm-row"
-                onClick={() => {
-                  onClose();
-                  navigate("/study-admin");
-                }}
+                className="mm-close-btn"
+                aria-label="Close menu"
+                onClick={handleClose}
               >
-                <span className="mm-row-icon is-purple"><Shield size={17} /></span>
-                <div className="mm-row-col">
-                  <span className="mm-row-text">Study Admin Panel</span>
-                  <span className="mm-row-hint">Chapters, topics, skills, notes &amp; problems</span>
-                </div>
-                <ChevronRight size={17} className="mm-row-arrow" />
+                <X size={18} />
               </button>
-            </>
-          )}
+            </div>
 
-          {/* Menu Rows */}
-          <div className="mm-list">
-            <button
-              type="button"
-              className="mm-row"
-              onClick={() => {
-                onClose();
-                navigate("/profile");
-              }}
-            >
-              <span className="mm-row-icon"><User size={17} /></span>
-              <span className="mm-row-text">Profile</span>
-              <ChevronRight size={17} className="mm-row-arrow" />
-            </button>
+            <div className="mm-scroll">
+              {view === "main" ? (
+                /* Clean focused top-level menu: History, Study (admin), Dark Mode, Settings */
+                <div className="mm-list">
+                  <button
+                    type="button"
+                    className="mm-row"
+                    onClick={() => {
+                      handleClose();
+                      navigate("/history");
+                    }}
+                  >
+                    <span className="mm-row-icon"><History size={17} /></span>
+                    <div className="mm-row-col">
+                      <span className="mm-row-text">History</span>
+                      <span className="mm-row-hint">
+                        {historyCount > 0
+                          ? `${historyCount} card${historyCount === 1 ? "" : "s"}`
+                          : "Read & swiped cards"}
+                      </span>
+                    </div>
+                    <ChevronRight size={17} className="mm-row-arrow" />
+                  </button>
 
-            <button
-              type="button"
-              className="mm-row"
-              onClick={() => {
-                onClose();
-                // Let MoreMenuModal's useModalHistory pop settle before opening FindmoreModal
-                window.setTimeout(() => setFinderOpen(true), 80);
-              }}
-            >
-              <span className="mm-row-icon is-purple"><BookOpen size={17} /></span>
-              <div className="mm-row-col">
-                <span className="mm-row-text">FindMore</span>
-                <span className="mm-row-hint">Jump to any chapter or verse</span>
-              </div>
-              <ChevronRight size={17} className="mm-row-arrow" />
-            </button>
+                  {isAdmin && (
+                    <button
+                      type="button"
+                      className="mm-row"
+                      onClick={() => {
+                        handleClose();
+                        navigate("/study-admin");
+                      }}
+                    >
+                      <span className="mm-row-icon is-purple">
+                        <GraduationCap size={18} />
+                      </span>
+                      <div className="mm-row-col">
+                        <span className="mm-row-text">Study</span>
+                        <span className="mm-row-hint">Subjects, notes &amp; practice problems</span>
+                      </div>
+                      <ChevronRight size={17} className="mm-row-arrow" />
+                    </button>
+                  )}
 
-            <button
-              type="button"
-              className="mm-row"
-              onClick={() => {
-                onClose();
-                navigate("/history");
-              }}
-            >
-              <span className="mm-row-icon"><History size={17} /></span>
-              <div className="mm-row-col">
-                <span className="mm-row-text">History</span>
-                <span className="mm-row-hint">
-                  {historyCount > 0 ? `${historyCount} card${historyCount === 1 ? "" : "s"} read` : "Read cards appear here"}
-                </span>
-              </div>
-              <ChevronRight size={17} className="mm-row-arrow" />
-            </button>
+                  <button type="button" className="mm-row" onClick={toggleDarkMode}>
+                    <span className="mm-row-icon">
+                      {isDark ? <Sun size={17} /> : <Moon size={17} />}
+                    </span>
+                    <span className="mm-row-text">Dark Mode</span>
+                    <span className={`mm-toggle ${isDark ? "is-on" : ""}`} aria-hidden="true">
+                      <span className="mm-toggle-knob" />
+                    </span>
+                  </button>
 
-            <button
-              type="button"
-              className="mm-row"
-              onClick={async () => {
-                try {
-                  localStorage.removeItem("ifeed_last_quran_pos_v1");
-                  localStorage.removeItem("ifeed_read_history_v1");
-                  if ("caches" in window) {
-                    const keys = await caches.keys();
-                    await Promise.all(keys.map((k) => caches.delete(k)));
-                  }
-                  if ("serviceWorker" in navigator) {
-                    const regs = await navigator.serviceWorker.getRegistrations();
-                    await Promise.all(regs.map((r) => r.update()));
-                  }
-                } catch {
-                  // Ignore storage/cache errors
-                }
-                onClose();
-                window.location.replace(`/home?v=${Date.now()}`);
-              }}
-            >
-              <span className="mm-row-icon"><RefreshCw size={17} /></span>
-              <span className="mm-row-text">Refresh Feed</span>
-              <ChevronRight size={17} className="mm-row-arrow" />
-            </button>
-
-            <button
-              type="button"
-              className="mm-row"
-              onClick={() => {
-                try {
-                  localStorage.removeItem(UMMAH_DISMISS_STORAGE_KEY);
-                } catch {
-                  // Ignore storage errors
-                }
-                onClose();
-                navigate("/ummah", { state: { showUmmahMessage: Date.now() } });
-              }}
-            >
-              <span className="mm-row-icon"><Bell size={17} /></span>
-              <div className="mm-row-col">
-                <span className="mm-row-text">Notifications</span>
-                <span className="mm-row-hint">Daily reminders coming soon</span>
-              </div>
-              <ChevronRight size={17} className="mm-row-arrow" />
-            </button>
-
-            <button type="button" className="mm-row" onClick={toggleDarkMode}>
-              <span className="mm-row-icon">
-                {isDark ? <Sun size={17} /> : <Moon size={17} />}
-              </span>
-              <span className="mm-row-text">Dark Mode</span>
-              <span className={`mm-toggle ${isDark ? "is-on" : ""}`} aria-hidden="true">
-                <span className="mm-toggle-knob" />
-              </span>
-            </button>
-
-            <button
-              type="button"
-              className="mm-row"
-              onClick={() => void handleInstallClick()}
-            >
-              <span className={`mm-row-icon ${isInstalled ? "is-installed" : ""}`}>
-                {isInstalled ? <CheckCircle2 size={17} /> : <Download size={17} />}
-              </span>
-              <div className="mm-row-col">
-                <span className="mm-row-text">
-                  {isInstalled ? "App Installed" : "Install as App"}
-                </span>
-                {!isInstalled && (
-                  <span className="mm-row-hint">Less than 1 MB · fast &amp; lightweight</span>
-                )}
-              </div>
-              {isInstalled ? (
-                <span className="mm-installed-pill">Installed</span>
+                  <button
+                    type="button"
+                    className="mm-row"
+                    onClick={() => setView("settings")}
+                  >
+                    <span className="mm-row-icon"><Settings size={17} /></span>
+                    <div className="mm-row-col">
+                      <span className="mm-row-text">Settings</span>
+                      <span className="mm-row-hint">
+                        Profile, FindMore, Analytics, App &amp; Refresh
+                      </span>
+                    </div>
+                    <ChevronRight size={17} className="mm-row-arrow" />
+                  </button>
+                </div>
               ) : (
-                <ChevronRight size={17} className="mm-row-arrow" />
+                /* Settings sub-view */
+                <>
+                  <button
+                    type="button"
+                    className={`mm-row mm-analytics-toggle ${analyticsOpen ? "is-open" : ""}`}
+                    onClick={() => setAnalyticsOpen((v) => !v)}
+                  >
+                    <span className="mm-row-icon is-purple"><BarChart3 size={17} /></span>
+                    <div className="mm-row-col">
+                      <span className="mm-row-text">Time Spent</span>
+                      <span className="mm-row-hint">
+                        {totalMinutes > 0
+                          ? `${formatDuration(totalSeconds)} this week`
+                          : "Tap to view daily chart"}
+                      </span>
+                    </div>
+                    <ChevronDown
+                      size={17}
+                      className={`mm-row-arrow mm-chevron ${analyticsOpen ? "is-rotated" : ""}`}
+                    />
+                  </button>
+
+                  {analyticsOpen && (
+                    <section className="mm-analytics-card">
+                      <div className="mm-analytics-head">
+                        <div>
+                          <span className="mm-analytics-kicker">
+                            {activeDay.isToday ? "TODAY" : activeDay.label.toUpperCase()}
+                          </span>
+                          <div className="mm-analytics-total">
+                            {formatDuration(activeDay.seconds)}
+                          </div>
+                        </div>
+                        <span className="mm-analytics-pill">
+                          Week: {formatDuration(totalSeconds)}
+                        </span>
+                      </div>
+
+                      <div className="mm-bars">
+                        {days.map((d) => {
+                          const isSelected = d.key === activeDay.key;
+                          const heightPct =
+                            d.seconds > 0 ? Math.max(14, Math.round((d.seconds / maxSec) * 100)) : 8;
+                          return (
+                            <button
+                              key={d.key}
+                              type="button"
+                              className={`mm-bar-col ${isSelected ? "is-today" : ""}`}
+                              onClick={() => setSelectedDayKey(d.key)}
+                            >
+                              <span className="mm-bar-val">
+                                {isSelected
+                                  ? formatDuration(d.seconds)
+                                  : d.minutes > 0
+                                    ? `${d.minutes}m`
+                                    : ""}
+                              </span>
+                              <div className="mm-bar-track">
+                                <div className="mm-bar-fill" style={{ height: `${heightPct}%` }} />
+                              </div>
+                              <span className="mm-bar-label">{d.label}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </section>
+                  )}
+
+                  {isAdmin && (
+                    <section className="mm-admin-card">
+                      <div className="mm-admin-left">
+                        <span className="mm-admin-icon">
+                          <Shield size={16} />
+                        </span>
+                        <div>
+                          <span className="mm-admin-label">Admin Analytics</span>
+                          <span className="mm-admin-sub">Users &amp; PWA installs</span>
+                        </div>
+                      </div>
+                      <div className="mm-admin-stats">
+                        <span className="mm-admin-count" title="Total Users">
+                          <Users size={13} />
+                          <span>{totalUsers !== null ? totalUsers : "—"}</span>
+                        </span>
+                        <span className="mm-admin-count is-pwa" title="PWA Installed">
+                          <Download size={13} />
+                          <span>{totalPwaInstalled !== null ? totalPwaInstalled : "—"}</span>
+                        </span>
+                      </div>
+                    </section>
+                  )}
+
+                  <div className="mm-list">
+                    <button
+                      type="button"
+                      className="mm-row"
+                      onClick={() => {
+                        handleClose();
+                        navigate("/profile");
+                      }}
+                    >
+                      <span className="mm-row-icon"><User size={17} /></span>
+                      <span className="mm-row-text">Profile</span>
+                      <ChevronRight size={17} className="mm-row-arrow" />
+                    </button>
+
+                    <button
+                      type="button"
+                      className="mm-row"
+                      onClick={() => {
+                        handleClose();
+                        window.setTimeout(() => setFinderOpen(true), 80);
+                      }}
+                    >
+                      <span className="mm-row-icon is-purple"><BookOpen size={17} /></span>
+                      <div className="mm-row-col">
+                        <span className="mm-row-text">FindMore</span>
+                        <span className="mm-row-hint">Jump to any chapter or verse</span>
+                      </div>
+                      <ChevronRight size={17} className="mm-row-arrow" />
+                    </button>
+
+                    <button
+                      type="button"
+                      className="mm-row"
+                      onClick={() => void handleRefreshApp()}
+                    >
+                      <span className="mm-row-icon"><RefreshCw size={17} /></span>
+                      <span className="mm-row-text">Refresh Feed</span>
+                      <ChevronRight size={17} className="mm-row-arrow" />
+                    </button>
+
+                    <button
+                      type="button"
+                      className="mm-row"
+                      onClick={() => {
+                        try {
+                          localStorage.removeItem(UMMAH_DISMISS_STORAGE_KEY);
+                        } catch {
+                          // Ignore storage errors
+                        }
+                        handleClose();
+                        navigate("/ummah", { state: { showUmmahMessage: Date.now() } });
+                      }}
+                    >
+                      <span className="mm-row-icon"><Bell size={17} /></span>
+                      <div className="mm-row-col">
+                        <span className="mm-row-text">Notifications</span>
+                        <span className="mm-row-hint">Daily reminders coming soon</span>
+                      </div>
+                      <ChevronRight size={17} className="mm-row-arrow" />
+                    </button>
+
+                    <button
+                      type="button"
+                      className="mm-row"
+                      onClick={() => void handleInstallClick()}
+                    >
+                      <span className={`mm-row-icon ${isInstalled ? "is-installed" : ""}`}>
+                        {isInstalled ? <CheckCircle2 size={17} /> : <Download size={17} />}
+                      </span>
+                      <div className="mm-row-col">
+                        <span className="mm-row-text">
+                          {isInstalled ? "App Installed" : "Install as App"}
+                        </span>
+                        {!isInstalled && (
+                          <span className="mm-row-hint">Less than 1 MB · fast &amp; lightweight</span>
+                        )}
+                      </div>
+                      {isInstalled ? (
+                        <span className="mm-installed-pill">Installed</span>
+                      ) : (
+                        <ChevronRight size={17} className="mm-row-arrow" />
+                      )}
+                    </button>
+
+                    {showIosGuide && !isInstalled && (
+                      <div className="mm-ios-guide">
+                        {isIOS ? (
+                          <>
+                            <strong>Install on iPhone / iPad:</strong> Tap the <b>Share</b> button
+                            in Safari, then select <b>Add to Home Screen</b>.
+                          </>
+                        ) : (
+                          <>
+                            <strong>Install on Android / Desktop:</strong> Open browser menu (<b>⋮</b>
+                            ) and tap <b>Install app</b> or <b>Add to Home Screen</b>.
+                          </>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </>
               )}
+            </div>
+
+            <button type="button" className="mm-signout-btn" onClick={handleSignOut}>
+              <LogOut size={16} />
+              <span>Sign out</span>
             </button>
-
-            {showIosGuide && !isInstalled && (
-              <div className="mm-ios-guide">
-                {isIOS ? (
-                  <>
-                    <strong>Install on iPhone / iPad:</strong> Tap the <b>Share</b> button in
-                    Safari, then select <b>Add to Home Screen</b>.
-                  </>
-                ) : (
-                  <>
-                    <strong>Install on Android / Desktop:</strong> Open browser menu (<b>⋮</b>) and
-                    tap <b>Install app</b> or <b>Add to Home Screen</b>.
-                  </>
-                )}
-              </div>
-            )}
           </div>
-        </div>
-
-        <button type="button" className="mm-signout-btn" onClick={handleSignOut}>
-          <LogOut size={16} />
-          <span>Sign out</span>
-        </button>
-      </div>
-    </div>,
-    document.body
+        </div>,
+        document.body
       )}
       {finderModal}
     </>

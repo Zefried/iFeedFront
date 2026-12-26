@@ -327,3 +327,159 @@ html.dark .sa-problem-card { background: #0f1117; border-color: rgba(255, 255, 2
 html.dark .sa-notes-view { color: #cbd5e1; }
 html.dark .sa-primary-btn { background: #7c3aed; }
 html.dark .sa-prob-a { background: rgba(16, 185, 129, 0.14); color: #6ee7b7; }
+
+/* Study Landing, Breadcrumbs & Prev/Next Pager */
+.sa-title-block {
+  min-width: 0;
+}
+
+.sa-switch-btn {
+  border: 1px solid rgba(6, 11, 46, 0.14);
+  background: #ffffff;
+  color: #060b2e;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.sa-breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+  padding: 0 2px;
+}
+
+.sa-breadcrumbs button {
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: #7c3aed;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sa-landing-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.sa-landing-card {
+  width: 100%;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 22px;
+  padding: 22px 20px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  box-shadow: 0 8px 24px rgba(6, 11, 46, 0.06);
+}
+
+.sa-landing-card.is-study {
+  background: linear-gradient(135deg, #060b2e 0%, #312e81 100%);
+  color: #ffffff;
+}
+
+.sa-landing-card.is-manage {
+  background: #ffffff;
+  color: #060b2e;
+}
+
+.sa-landing-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.sa-landing-card.is-manage .sa-landing-icon {
+  background: rgba(124, 58, 237, 0.12);
+  color: #7c3aed;
+}
+
+.sa-landing-title {
+  margin: 4px 0 0;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.sa-landing-copy {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.48;
+  opacity: 0.86;
+}
+
+.sa-landing-cta {
+  margin-top: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.sa-study-surface {
+  padding: 18px 17px;
+}
+
+.sa-empty-study {
+  align-items: center;
+  text-align: center;
+  padding: 28px 18px;
+}
+
+.sa-empty-icon {
+  color: #64748b;
+}
+
+.sa-pager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.sa-pager-btn {
+  height: 42px;
+  border-radius: 12px;
+  border: 1px solid rgba(6, 11, 46, 0.12);
+  background: #ffffff;
+  color: #060b2e;
+  font-size: 12.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.sa-pager-btn.is-next {
+  background: #060b2e;
+  color: #ffffff;
+  border-color: #060b2e;
+}
+
+.sa-pager-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+html.dark .sa-switch-btn,
+html.dark .sa-landing-card.is-manage,
+html.dark .sa-pager-btn { background: #141720; border-color: rgba(255, 255, 255, 0.12); color: #f8fafc; }
+html.dark .sa-pager-btn.is-next { background: #7c3aed; border-color: #7c3aed; color: #ffffff; }
+html.dark .sa-breadcrumbs button { color: #a78bfa; }
