@@ -289,7 +289,20 @@ export const MoreMenuModal: React.FC<MoreMenuModalProps> = ({ open, onClose }) =
               <ChevronRight size={17} className="mm-row-arrow" />
             </button>
 
-            <button type="button" className="mm-row" onClick={() => window.location.reload()}>
+            <button
+              type="button"
+              className="mm-row"
+              onClick={() => {
+                try {
+                  localStorage.removeItem("ifeed_last_quran_pos_v1");
+                  localStorage.removeItem("ifeed_read_history_v1");
+                } catch {
+                  // Ignore storage errors
+                }
+                onClose();
+                window.location.assign("/home");
+              }}
+            >
               <span className="mm-row-icon"><RefreshCw size={17} /></span>
               <span className="mm-row-text">Refresh Feed</span>
               <ChevronRight size={17} className="mm-row-arrow" />
