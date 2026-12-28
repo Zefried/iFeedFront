@@ -91,18 +91,7 @@ function renderTextWithLinks(text: string): React.ReactNode {
   });
 }
 
-function checkIsAdmin(): boolean {
-  try {
-    const raw = localStorage.getItem("user");
-    const user = raw ? (JSON.parse(raw) as { role?: string }) : null;
-    return user?.role === "admin";
-  } catch {
-    return false;
-  }
-}
-
 export const StudyAdminScreen: React.FC = () => {
-  const isAdmin = checkIsAdmin();
   const [subjects, setSubjects] = useState<StudySubject[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -361,7 +350,7 @@ export const StudyAdminScreen: React.FC = () => {
     }
   };
 
-  const isManage = isAdmin && mode === "manage";
+  const isManage = mode === "manage";
   const headerTitle =
     mode === "home"
       ? "Study"
@@ -400,7 +389,7 @@ export const StudyAdminScreen: React.FC = () => {
           </div>
         </div>
 
-        {mode !== "home" && isAdmin && (
+        {mode !== "home" && (
           <button
             type="button"
             className="sa-switch-btn is-accent"
@@ -475,30 +464,28 @@ export const StudyAdminScreen: React.FC = () => {
             </span>
           </button>
 
-          {isAdmin && (
-            <button
-              type="button"
-              className="sa-landing-card is-manage"
-              onClick={() => {
-                setSelectedSubjectId(null);
-                setSelectedChapterId(null);
-                setSelectedSkillId(null);
-                setReturnToSkills(false);
-                setMode("manage");
-              }}
-            >
-              <span className="sa-landing-icon">
-                <FolderPlus size={26} />
-              </span>
-              <h2 className="sa-landing-title">Add Material</h2>
-              <p className="sa-landing-copy">
-                Create Subjects, Chapters, Skills, Text Notes, and Practice Problems.
-              </p>
-              <span className="sa-landing-cta">
-                Manage Content <ArrowRight size={15} />
-              </span>
-            </button>
-          )}
+          <button
+            type="button"
+            className="sa-landing-card is-manage"
+            onClick={() => {
+              setSelectedSubjectId(null);
+              setSelectedChapterId(null);
+              setSelectedSkillId(null);
+              setReturnToSkills(false);
+              setMode("manage");
+            }}
+          >
+            <span className="sa-landing-icon">
+              <FolderPlus size={26} />
+            </span>
+            <h2 className="sa-landing-title">Add Material</h2>
+            <p className="sa-landing-copy">
+              Create your private Subjects, Chapters, Skills, Notes, and Practice Problems.
+            </p>
+            <span className="sa-landing-cta">
+              Manage Content <ArrowRight size={15} />
+            </span>
+          </button>
 
           <button
             type="button"

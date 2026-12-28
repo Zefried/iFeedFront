@@ -97,8 +97,9 @@ export const MoreMenuModal: React.FC<MoreMenuModalProps> = ({ open, onClose }) =
   const historyCount = open ? loadReadHistory().length : 0;
 
   useEffect(() => {
-    if (!open || !isAdmin) return;
+    if (!open) return;
     setRecycleItems(loadRecycleBin());
+    if (!isAdmin) return;
     let cancelled = false;
     api
       .get<{ success: boolean; data?: { totalUsers?: number; totalPwaInstalled?: number } }>(
@@ -468,106 +469,104 @@ export const MoreMenuModal: React.FC<MoreMenuModalProps> = ({ open, onClose }) =
                   )}
 
                   {isAdmin && (
-                    <>
-                      <section className="mm-admin-card">
-                        <div className="mm-admin-left">
-                          <span className="mm-admin-icon">
-                            <Shield size={16} />
-                          </span>
-                          <div>
-                            <span className="mm-admin-label">Admin Analytics</span>
-                            <span className="mm-admin-sub">Users &amp; PWA installs</span>
-                          </div>
+                    <section className="mm-admin-card">
+                      <div className="mm-admin-left">
+                        <span className="mm-admin-icon">
+                          <Shield size={16} />
+                        </span>
+                        <div>
+                          <span className="mm-admin-label">Admin Analytics</span>
+                          <span className="mm-admin-sub">Users &amp; PWA installs</span>
                         </div>
-                        <div className="mm-admin-stats">
-                          <span className="mm-admin-count" title="Total Users">
-                            <Users size={13} />
-                            <span>{totalUsers !== null ? totalUsers : "—"}</span>
-                          </span>
-                          <span className="mm-admin-count is-pwa" title="PWA Installed">
-                            <Download size={13} />
-                            <span>{totalPwaInstalled !== null ? totalPwaInstalled : "—"}</span>
-                          </span>
-                        </div>
-                      </section>
+                      </div>
+                      <div className="mm-admin-stats">
+                        <span className="mm-admin-count" title="Total Users">
+                          <Users size={13} />
+                          <span>{totalUsers !== null ? totalUsers : "—"}</span>
+                        </span>
+                        <span className="mm-admin-count is-pwa" title="PWA Installed">
+                          <Download size={13} />
+                          <span>{totalPwaInstalled !== null ? totalPwaInstalled : "—"}</span>
+                        </span>
+                      </div>
+                    </section>
+                  )}
 
-                      <button
-                        type="button"
-                        className="mm-row"
-                        onClick={() => {
-                          setRecycleItems(loadRecycleBin());
-                          setRecycleOpen((v) => !v);
-                        }}
-                      >
-                        <span className="mm-row-icon"><Trash2 size={17} /></span>
-                        <div className="mm-row-col">
-                          <span className="mm-row-text">Recycle Bin (7 days)</span>
-                          <span className="mm-row-hint">
-                            {recycleItems.length > 0
-                              ? `${recycleItems.length} deleted item${recycleItems.length === 1 ? "" : "s"}`
-                              : "Deleted notes & items stay 7 days"}
-                          </span>
-                        </div>
-                        <ChevronDown
-                          size={17}
-                          className={`mm-row-arrow mm-chevron ${recycleOpen ? "is-rotated" : ""}`}
-                        />
-                      </button>
+                  <button
+                    type="button"
+                    className="mm-row"
+                    onClick={() => {
+                      setRecycleItems(loadRecycleBin());
+                      setRecycleOpen((v) => !v);
+                    }}
+                  >
+                    <span className="mm-row-icon"><Trash2 size={17} /></span>
+                    <div className="mm-row-col">
+                      <span className="mm-row-text">Recycle Bin (7 days)</span>
+                      <span className="mm-row-hint">
+                        {recycleItems.length > 0
+                          ? `${recycleItems.length} deleted item${recycleItems.length === 1 ? "" : "s"}`
+                          : "Deleted notes & items stay 7 days"}
+                      </span>
+                    </div>
+                    <ChevronDown
+                      size={17}
+                      className={`mm-row-arrow mm-chevron ${recycleOpen ? "is-rotated" : ""}`}
+                    />
+                  </button>
 
-                      {recycleOpen && (
-                        <section className="mm-recycle-card">
-                          {recycleItems.length === 0 ? (
-                            <p className="mm-recycle-empty">Recycle Bin is empty.</p>
-                          ) : (
-                            <>
-                              {recycleItems.map((entry) => (
-                                <div key={entry.id} className="mm-recycle-row">
-                                  <div className="mm-recycle-info">
-                                    <span className="mm-recycle-title">{entry.title}</span>
-                                    <span className="mm-recycle-meta">
-                                      {entry.type} · {getDaysRemaining(entry.deletedAt)}d left
-                                    </span>
-                                  </div>
-                                  <div className="mm-recycle-actions">
-                                    <button
-                                      type="button"
-                                      className="mm-recycle-btn is-restore"
-                                      title="Restore"
-                                      disabled={recycleBusy}
-                                      onClick={() => void handleRestoreRecycleItem(entry)}
-                                    >
-                                      <RotateCcw size={13} />
-                                    </button>
-                                    <button
-                                      type="button"
-                                      className="mm-recycle-btn is-del"
-                                      title="Delete permanently"
-                                      disabled={recycleBusy}
-                                      onClick={() => {
-                                        if (!window.confirm(`Permanently delete "${entry.title}"?`)) {
-                                          return;
-                                        }
-                                        setRecycleItems(removeFromRecycleBin(entry.id));
-                                      }}
-                                    >
-                                      <Trash2 size={13} />
-                                    </button>
-                                  </div>
-                                </div>
-                              ))}
-                              <button
-                                type="button"
-                                className="mm-recycle-clear-btn"
-                                disabled={recycleBusy}
-                                onClick={handleEmptyRecycleBin}
-                              >
-                                Delete All Permanently
-                              </button>
-                            </>
-                          )}
-                        </section>
+                  {recycleOpen && (
+                    <section className="mm-recycle-card">
+                      {recycleItems.length === 0 ? (
+                        <p className="mm-recycle-empty">Recycle Bin is empty.</p>
+                      ) : (
+                        <>
+                          {recycleItems.map((entry) => (
+                            <div key={entry.id} className="mm-recycle-row">
+                              <div className="mm-recycle-info">
+                                <span className="mm-recycle-title">{entry.title}</span>
+                                <span className="mm-recycle-meta">
+                                  {entry.type} · {getDaysRemaining(entry.deletedAt)}d left
+                                </span>
+                              </div>
+                              <div className="mm-recycle-actions">
+                                <button
+                                  type="button"
+                                  className="mm-recycle-btn is-restore"
+                                  title="Restore"
+                                  disabled={recycleBusy}
+                                  onClick={() => void handleRestoreRecycleItem(entry)}
+                                >
+                                  <RotateCcw size={13} />
+                                </button>
+                                <button
+                                  type="button"
+                                  className="mm-recycle-btn is-del"
+                                  title="Delete permanently"
+                                  disabled={recycleBusy}
+                                  onClick={() => {
+                                    if (!window.confirm(`Permanently delete "${entry.title}"?`)) {
+                                      return;
+                                    }
+                                    setRecycleItems(removeFromRecycleBin(entry.id));
+                                  }}
+                                >
+                                  <Trash2 size={13} />
+                                </button>
+                              </div>
+                            </div>
+                          ))}
+                          <button
+                            type="button"
+                            className="mm-recycle-clear-btn"
+                            disabled={recycleBusy}
+                            onClick={handleEmptyRecycleBin}
+                          >
+                            Delete All Permanently
+                          </button>
+                        </>
                       )}
-                    </>
+                    </section>
                   )}
 
                   <div className="mm-list">

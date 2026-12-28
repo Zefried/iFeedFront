@@ -12,9 +12,21 @@ export interface RecycleEntry {
   deletedAt: number;
 }
 
+function getRecycleStorageKey(): string {
+  try {
+    const raw = localStorage.getItem("user");
+    const user = raw ? (JSON.parse(raw) as { id?: string }) : null;
+    if (user?.id) return `${RECYCLE_KEY}_${user.id}`;
+  } catch {
+    // Ignore
+  }
+  return RECYCLE_KEY;
+}
+
 export function loadRecycleBin(): RecycleEntry[] {
   try {
-    const raw = localStorage.getItem(RECYCLE_KEY);
+    const key = getRecycleStorageKey();
+    const raw = localStorage.getItem(key);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
@@ -26,7 +38,7 @@ export function loadRecycleBin(): RecycleEntry[] {
         now - e.deletedAt < RECYCLE_TTL_MS
     );
     if (fresh.length !== parsed.length) {
-      localStorage.setItem(RECYCLE_KEY, JSON.stringify(fresh));
+      localStorage.setItem(key, JSON.stringify(fresh));
     }
     return fresh;
   } catch {
@@ -36,7 +48,7 @@ export function loadRecycleBin(): RecycleEntry[] {
 
 function saveRecycleBin(entries: RecycleEntry[]): void {
   try {
-    localStorage.setItem(RECYCLE_KEY, JSON.stringify(entries));
+    localStorage.setItem(getRecycleStorageKey(), JSON.stringify(entries));
   } catch {
     // Ignore storage quota errors
   }
@@ -59,7 +71,7 @@ export function removeFromRecycleBin(id: string): RecycleEntry[] {
 
 export function emptyRecycleBin(): void {
   try {
-    localStorage.removeItem(RECYCLE_KEY);
+    localStorage.removeItem(getRecycleStorageKey());
   } catch {
     // Ignore
   }
