@@ -1,0 +1,147 @@
+.sid-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 6px 0 14px;
+}
+
+.sid-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sid-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #64748b;
+  letter-spacing: 0.03em;
+}
+
+.sid-reset-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid rgba(6, 11, 46, 0.14);
+  background: #ffffff;
+  color: #060b2e;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sid-stage {
+  position: relative;
+  width: 100%;
+  height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sid-slot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  touch-action: none;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.sid-slot.is-top { cursor: grab; }
+.sid-slot.is-top:active { cursor: grabbing; }
+.sid-slot.is-back { pointer-events: none; }
+
+.sid-card {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #0f1117;
+  box-shadow: 0 14px 36px rgba(6, 11, 46, 0.16);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sid-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #0f1117;
+  pointer-events: none;
+}
+
+.sid-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 10px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #f8fafc;
+  background: linear-gradient(to top, rgba(6, 9, 24, 0.88), rgba(6, 9, 24, 0));
+}
+
+.sid-done {
+  width: 100%;
+  height: 100%;
+  border-radius: 18px;
+  border: 1px dashed rgba(100, 116, 139, 0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.sid-zoom-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(5, 7, 15, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.sid-zoom-close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.sid-zoom-img {
+  max-width: 100%;
+  max-height: 90dvh;
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+html.dark .sid-reset-btn {
+  background: #141720;
+  color: #f8fafc;
+  border-color: rgba(255, 255, 255, 0.14);
+}

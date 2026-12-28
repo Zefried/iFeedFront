@@ -10,6 +10,7 @@ import {
   FolderPlus,
   GraduationCap,
   Home,
+  ImagePlus,
   Layers,
   Plus,
   Save,
@@ -19,6 +20,8 @@ import {
 import api from "../../../api/axios";
 import { useModalHistory } from "../hooks/useModalHistory";
 import { moveToRecycleBin, type RecycleItemType } from "../hooks/useStudyRecycleBin";
+import { RichStudyText } from "../Components/RichStudyText";
+import { SkillImageDeck, type SkillImageItem } from "../Components/SkillImageDeck";
 import "./StudyAdminScreen.css";
 
 interface StudyProblem {
@@ -34,6 +37,7 @@ interface StudySkill {
   chapterId: string | null;
   title: string;
   notes: string;
+  images?: SkillImageItem[] | null;
   problems: StudyProblem[];
 }
 
@@ -56,38 +60,28 @@ type AppMode = "home" | "study" | "manage" | "skills";
 
 const SKILLS_PAGE_SIZE = 15;
 
-const URL_REGEX = /(https?:\/\/[^\s]+)/g;
-
-function formatLinkLabel(url: string): string {
-  try {
-    const parsed = new URL(url);
-    const host = parsed.hostname.replace(/^www\./, "");
-    const path = parsed.pathname === "/" ? "" : parsed.pathname;
-    const label = `${host}${path}`;
-    return label.length > 42 ? `${label.slice(0, 39)}...` : label;
-  } catch {
-    return url.length > 42 ? `${url.slice(0, 39)}...` : url;
-  }
-}
-
-function renderTextWithLinks(text: string): React.ReactNode {
-  const parts = text.split(URL_REGEX);
-  return parts.map((part, idx) => {
-    if (/^https?:\/\/[^\s]+$/.test(part)) {
-      return (
-        <a
-          key={idx}
-          href={part}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="sa-inline-link"
-          title={part}
-        >
-          {formatLinkLabel(part)}
-        </a>
-      );
-    }
-    return part;
+function compressImageFile(file: File, maxDim = 1100): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Could not read file"));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Invalid image"));
+      img.onload = () => {
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return reject(new Error("Canvas unavailable"));
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL("image/jpeg", 0.78));
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
   });
 }
 
@@ -129,6 +123,8 @@ export const StudyAdminScreen: React.FC = () => {
   // Skill notes editor
   const [notesDraft, setNotesDraft] = useState("");
   const [skillSavedMsg, setSkillSavedMsg] = useState("");
+  const [imgUrlInput, setImgUrlInput] = useState("");
+  const [imgCaptionInput, setImgCaptionInput] = useState("");
 
   // Problem form
   const [probQuestion, setProbQuestion] = useState("");
@@ -323,6 +319,68 @@ export const StudyAdminScreen: React.FC = () => {
       await loadSubjects();
     } catch (err: any) {
       setError(err?.response?.data?.message || "Failed to save notes.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const saveSkillImages = async (nextImages: SkillImageItem[]) => {
+    if (!activeSkill || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      await api.put(`/v1/study/skills/${encodeURIComponent(activeSkill.id)}`, {
+        images: nextImages,
+      });
+      await loadSubjects();
+    } catch (err: any) {
+      setError(err?.response?.data?.message || "Failed to update skill images.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleAddImageUrl = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!activeSkill || !imgUrlInput.trim()) return;
+    const current = Array.isArray(activeSkill.images) ? activeSkill.images : [];
+    const next: SkillImageItem[] = [
+      ...current,
+      {
+        id: `img-${Date.now()}`,
+        url: imgUrlInput.trim(),
+        ...(imgCaptionInput.trim() ? { caption: imgCaptionInput.trim() } : {}),
+      },
+    ];
+    setImgUrlInput("");
+    setImgCaptionInput("");
+    await saveSkillImages(next);
+  };
+
+  const handleUploadImageFiles = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = "";
+    if (!activeSkill || files.length === 0) return;
+    setBusy(true);
+    setError("");
+    try {
+      const current = Array.isArray(activeSkill.images) ? activeSkill.images : [];
+      const encoded: SkillImageItem[] = [];
+      for (const file of files) {
+        const dataUrl = await compressImageFile(file);
+        encoded.push({
+          id: `img-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          url: dataUrl,
+          ...(imgCaptionInput.trim() ? { caption: imgCaptionInput.trim() } : {}),
+        });
+      }
+      setImgCaptionInput("");
+      await api.put(`/v1/study/skills/${encodeURIComponent(activeSkill.id)}`, {
+        images: [...current, ...encoded],
+      });
+      await loadSubjects();
+    } catch (err: any) {
+      setError(err?.response?.data?.message || err?.message || "Failed to upload image.");
     } finally {
       setBusy(false);
     }
@@ -608,6 +666,10 @@ export const StudyAdminScreen: React.FC = () => {
         /* LEVEL 4: SKILL — STUDY VIEW vs MANAGE EDIT */
         !isManage ? (
           <div className="sa-stack">
+            {Array.isArray(activeSkill.images) && activeSkill.images.length > 0 && (
+              <SkillImageDeck skillId={activeSkill.id} images={activeSkill.images} />
+            )}
+
             <article className="sa-card sa-study-surface">
               <div className="sa-row-between">
                 <h2 className="sa-section-title">Notes</h2>
@@ -625,7 +687,7 @@ export const StudyAdminScreen: React.FC = () => {
               {activeSkill.notes.trim() ? (
                 <div className="sa-notes-view">
                   {activeSkill.notes.split(/\n{2,}/).map((para, idx) => (
-                    <p key={idx}>{renderTextWithLinks(para)}</p>
+                    <p key={idx}><RichStudyText text={para} /></p>
                   ))}
                 </div>
               ) : (
@@ -667,7 +729,7 @@ export const StudyAdminScreen: React.FC = () => {
                             </button>
                           </div>
                         </div>
-                        <p className="sa-prob-q">{renderTextWithLinks(p.question)}</p>
+                        <p className="sa-prob-q"><RichStudyText text={p.question} /></p>
                         {p.answer && (
                           <>
                             <button
@@ -680,7 +742,7 @@ export const StudyAdminScreen: React.FC = () => {
                               {show ? "Hide Answer" : "Show Answer"}
                             </button>
                             {show && (
-                              <div className="sa-prob-a">{renderTextWithLinks(p.answer)}</div>
+                              <div className="sa-prob-a"><RichStudyText text={p.answer} /></div>
                             )}
                           </>
                         )}
@@ -728,7 +790,7 @@ export const StudyAdminScreen: React.FC = () => {
               <textarea
                 className="sa-textarea"
                 rows={8}
-                placeholder="Write clear, structured study notes (blank lines separate paragraphs)..."
+                placeholder="Write notes (supports LaTeX math like $x^2 + y^2$ or $$\frac{a}{b}$$ and links)..."
                 value={notesDraft}
                 onChange={(e) => setNotesDraft(e.target.value)}
               />
@@ -741,6 +803,63 @@ export const StudyAdminScreen: React.FC = () => {
                 <Save size={15} />
                 <span>{busy ? "Saving..." : "Save Notes"}</span>
               </button>
+            </div>
+
+            <div className="sa-card">
+              <h2 className="sa-section-title">
+                Images / Visual Cards ({Array.isArray(activeSkill.images) ? activeSkill.images.length : 0})
+              </h2>
+              <input
+                className="sa-input"
+                placeholder="Optional caption for next image"
+                value={imgCaptionInput}
+                onChange={(e) => setImgCaptionInput(e.target.value)}
+              />
+              <label className="sa-upload-btn">
+                <ImagePlus size={15} />
+                <span>{busy ? "Uploading..." : "Upload Photos (multiple allowed)"}</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  hidden
+                  disabled={busy}
+                  onChange={(e) => void handleUploadImageFiles(e)}
+                />
+              </label>
+              <form className="sa-url-add-row" onSubmit={(e) => void handleAddImageUrl(e)}>
+                <input
+                  className="sa-input"
+                  placeholder="Or paste image URL (https://...)"
+                  value={imgUrlInput}
+                  onChange={(e) => setImgUrlInput(e.target.value)}
+                />
+                <button type="submit" className="sa-url-add-btn" disabled={busy}>
+                  <Plus size={15} />
+                </button>
+              </form>
+
+              {Array.isArray(activeSkill.images) && activeSkill.images.length > 0 && (
+                <div className="sa-img-grid">
+                  {activeSkill.images.map((img) => (
+                    <div key={img.id} className="sa-img-thumb">
+                      <img src={img.url} alt={img.caption || ""} />
+                      <button
+                        type="button"
+                        className="sa-img-del"
+                        aria-label="Remove image"
+                        onClick={() => {
+                          if (!window.confirm("Remove this image?")) return;
+                          const next = (activeSkill.images || []).filter((i) => i.id !== img.id);
+                          void saveSkillImages(next);
+                        }}
+                      >
+                        <Trash2 size={12} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <form className="sa-card" onSubmit={(e) => void handleAddProblem(e)}>
